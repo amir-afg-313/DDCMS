@@ -1,0 +1,83 @@
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">📁</div>
+        <div>
+            <h2>د اسنادو مدیریت</h2>
+            <small>اداري سیستم</small>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+
+        <span class="nav-title">اصلي برخه</span>
+
+        <a href="dashboard.php" class="nav-link active">
+            <span>▦</span>
+            <span>ډشبورډ</span>
+        </a>
+
+        <span class="nav-title">د اسنادو مدیریت</span>
+
+        <a href="#" class="nav-link">
+            <span>📤</span>
+            <span>صادره مکتوبونه</span>
+        </a>
+
+        <a href="#" class="nav-link">
+            <span>📥</span>
+            <span>وارده مکتوبونه</span>
+        </a>
+
+        <a href="#" class="nav-link">
+            <span>📜</span>
+            <span>فیصله خطونه</span>
+        </a>
+
+        <a href="#" class="nav-link">
+            <span>📝</span>
+            <span>عریضې</span>
+        </a>
+
+        <a href="#" class="nav-link">
+            <span>🔎</span>
+            <span>استعلامونه</span>
+        </a>
+
+        <a href="#" class="nav-link">
+            <span>📂</span>
+            <span>متفرقه اسناد</span>
+        </a>
+
+        <a href="#" class="nav-link">
+            <span>📄</span>
+            <span>د اسنادو فورمټونه</span>
+        </a>
+
+        <span class="nav-title">نورې برخې</span>
+
+        <a href="#" class="nav-link">
+            <span>📊</span>
+            <span>راپورونه</span>
+        </a>
+
+        <a href="#" class="nav-link">
+            <span>🗄️</span>
+            <span>آرشیف</span>
+        </a>
+
+        <a href="#" class="nav-link">
+            <span>⚙️</span>
+            <span>تنظیمات</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="../logout.php" class="nav-link logout-link">
+            <span>↪</span>
+            <span>له سیستم څخه وتل</span>
+        </a>
+    </div>
+
+</aside>
