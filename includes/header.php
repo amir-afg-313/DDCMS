@@ -1,4 +1,6 @@
+
 <?php
+require_once __DIR__ . '/../config/app.php';
 $page_title = $page_title ?? "ډشبورډ";
 ?>
 
@@ -10,7 +12,8 @@ $page_title = $page_title ?? "ډشبورډ";
 
     <title><?= htmlspecialchars($page_title) ?> | د اسنادو مدیریت</title>
 
-    <link rel="stylesheet" href="../assets/css/admin.css">
+<link rel="stylesheet"
+      href="<?= BASE_URL ?>/assets/css/admin.css">
 </head>
 
 <body>
@@ -45,4 +48,4 @@ $page_title = $page_title ?? "ډشبورډ";
 
         </header>
 
-        <section class="page-content"></section>
+       <section class="page-content">

@@ -12,17 +12,19 @@
 
         <span class="nav-title">اصلي برخه</span>
 
-        <a href="dashboard.php" class="nav-link active">
-            <span>▦</span>
-            <span>ډشبورډ</span>
-        </a>
+       <a href="<?= BASE_URL ?>/admin/dashboard.php"
+   class="nav-link">
+    <span>▦</span>
+    <span>ډشبورډ</span>
+</a>
 
         <span class="nav-title">د اسنادو مدیریت</span>
 
-        <a href="#" class="nav-link">
-            <span>📤</span>
-            <span>صادره مکتوبونه</span>
-        </a>
+       <a href="<?= BASE_URL ?>/admin/outgoing/index.php"
+   class="nav-link">
+    <span>📤</span>
+    <span>صادره مکتوبونه</span>
+</a>
 
         <a href="#" class="nav-link">
             <span>📥</span>
@@ -74,7 +76,7 @@
     </nav>
 
     <div class="sidebar-bottom">
-        <a href="../logout.php" class="nav-link logout-link">
+        <a href="<?= BASE_URL ?>/logout.php" class="nav-link logout-link">
             <span>↪</span>
             <span>له سیستم څخه وتل</span>
         </a>

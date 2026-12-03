@@ -1,0 +1,549 @@
+<?php
+
+require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../includes/auth.php';
+require_once __DIR__ . '/../../includes/functions.php';
+
+requireLogin();
+
+$page_title = "د نوي صادره مکتوب ثبت";
+
+$errors = [];
+
+$success = $_SESSION['success'] ?? '';
+unset($_SESSION['success']);
+
+
+// Get active organizations
+
+$organizations = $pdo->query("
+    SELECT id, organization_name
+    FROM organizations
+    WHERE is_active = 1
+    ORDER BY organization_name
+")->fetchAll();
+
+
+// Handle form submission
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    // CSRF validation
+
+    if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) {
+
+        $errors[] = "امنیتي ستونزه رامنځته شوه. صفحه تازه کړئ.";
+    }
+
+
+    // Get form data
+
+    $outgoingNo = cleanInput($_POST['outgoing_no'] ?? '');
+    $receiptNo = cleanInput($_POST['receipt_no'] ?? '');
+    $fileNo = cleanInput($_POST['file_no'] ?? '');
+    $subject = cleanInput($_POST['subject'] ?? '');
+
+    $recipientName = cleanInput($_POST['recipient_name'] ?? '');
+    $organizationId = cleanInput($_POST['organization_id'] ?? '');
+
+    $letterDate = cleanInput($_POST['letter_date'] ?? '');
+    $registrationDate = cleanInput($_POST['registration_date'] ?? '');
+
+    $urgency = cleanInput($_POST['urgency'] ?? '');
+    $confidentiality = cleanInput($_POST['confidentiality'] ?? '');
+
+    $pageCount = filter_var(
+        $_POST['page_count'] ?? '',
+        FILTER_VALIDATE_INT
+    );
+
+    $description = cleanInput($_POST['description'] ?? '');
+    $approverName = cleanInput($_POST['approver_name'] ?? '');
+
+    $createdBy = (int) $_SESSION['admin_id'];
+
+
+    // Required fields validation
+
+    if ($outgoingNo === '') {
+        $errors[] = "د صادرې ګڼه داخل کړئ.";
+    }
+
+    if ($subject === '') {
+        $errors[] = "د مکتوب موضوع داخل کړئ.";
+    }
+
+    if ($registrationDate === '') {
+        $errors[] = "د ثبت نېټه انتخاب کړئ.";
+    }
+
+
+    // Maximum length validation
+
+    $fields = [
+        [$outgoingNo, 50, 'د صادرې ګڼه'],
+        [$receiptNo, 50, 'د رسید ګڼه'],
+        [$fileNo, 100, 'د دوسیې ګڼه'],
+        [$subject, 500, 'موضوع'],
+        [$recipientName, 200, 'ترلاسه کوونکی'],
+        [$approverName, 200, 'تأیید کوونکی']
+    ];
+
+    foreach ($fields as [$value, $limit, $label]) {
+
+        if (mb_strlen($value, 'UTF-8') > $limit) {
+
+            $errors[] = $label . " له ټاکلي حد څخه اوږد دی.";
+        }
+    }
+
+
+    // Date validation
+
+    foreach ([$letterDate, $registrationDate] as $date) {
+
+        if ($date !== '') {
+
+            $parsed = DateTime::createFromFormat('!Y-m-d', $date);
+
+            if (!$parsed || $parsed->format('Y-m-d') !== $date) {
+
+                $errors[] = "داخل شوې نېټه ناسمه ده.";
+            }
+        }
+    }
+
+
+    // Urgency validation
+
+    if (!in_array($urgency, ['normal', 'urgent'], true)) {
+
+        $errors[] = "د عاجلیت ډول ناسم دی.";
+    }
+
+
+    // Confidentiality validation
+
+    if (!in_array(
+        $confidentiality,
+        ['secret', 'highly_secret'],
+        true
+    )) {
+
+        $errors[] = "د محرمیت ډول ناسم دی.";
+    }
+
+
+    // Page count validation
+
+    if (
+        $pageCount === false ||
+        $pageCount < 1 ||
+        $pageCount > 65535
+    ) {
+
+        $errors[] = "د پاڼو شمېر ناسم دی.";
+    }
+
+
+    // Organization validation
+
+    if ($organizationId !== '') {
+
+        $stmt = $pdo->prepare("
+            SELECT id
+            FROM organizations
+            WHERE id = ?
+            AND is_active = 1
+        ");
+
+        $stmt->execute([$organizationId]);
+
+        if (!ctype_digit($organizationId) || !$stmt->fetch()) {
+
+            $errors[] = "انتخاب شوې اداره ناسمه ده.";
+        }
+    }
+
+
+    // Prevent silently ignoring selected attachments
+
+    foreach (($_FILES['attachments']['error'] ?? []) as $uploadError) {
+
+        if ($uploadError !== UPLOAD_ERR_NO_FILE) {
+
+            $errors[] = "د عکسونو ثبت لا نه دی فعال شوی. اوس له عکس پرته مکتوب ثبت کړئ.";
+            break;
+        }
+    }
+
+
+    // Save document
+
+    if (empty($errors)) {
+
+        try {
+
+            $pdo->beginTransaction();
+
+
+            // Generate automatic registration number
+
+            $registerNo = generateRegisterNo(
+                $pdo,
+                'outgoing'
+            );
+
+
+            // Insert outgoing letter
+
+            $sql = "INSERT INTO outgoing_letters (
+                        register_no,
+                        outgoing_no,
+                        receipt_no,
+                        file_no,
+                        subject,
+                        recipient_name,
+                        organization_id,
+                        letter_date,
+                        registration_date,
+                        urgency,
+                        confidentiality,
+                        page_count,
+                        description,
+                        approver_name,
+                        created_by
+                    ) VALUES (
+                        :register_no,
+                        :outgoing_no,
+                        :receipt_no,
+                        :file_no,
+                        :subject,
+                        :recipient_name,
+                        :organization_id,
+                        :letter_date,
+                        :registration_date,
+                        :urgency,
+                        :confidentiality,
+                        :page_count,
+                        :description,
+                        :approver_name,
+                        :created_by
+                    )";
+
+            $stmt = $pdo->prepare($sql);
+
+            $stmt->execute([
+
+                'register_no' => $registerNo,
+
+                'outgoing_no' => $outgoingNo,
+
+                'receipt_no' => $receiptNo === '' ? null : $receiptNo,
+
+                'file_no' => $fileNo === '' ? null : $fileNo,
+
+                'subject' => $subject,
+
+                'recipient_name' => $recipientName === '' ? null : $recipientName,
+
+                'organization_id' => $organizationId === '' ? null : $organizationId,
+
+                'letter_date' => $letterDate === '' ? null : $letterDate,
+
+                'registration_date' => $registrationDate,
+
+                'urgency' => $urgency,
+
+                'confidentiality' => $confidentiality,
+
+                'page_count' => $pageCount,
+
+                'description' => $description === '' ? null : $description,
+
+                'approver_name' => $approverName === '' ? null : $approverName,
+
+                'created_by' => $createdBy
+
+            ]);
+
+
+            // Get inserted document ID
+
+            $documentId = $pdo->lastInsertId();
+
+
+            // Save audit log
+
+            $stmt = $pdo->prepare("
+                INSERT INTO audit_logs (
+                    user_id,
+                    action,
+                    module,
+                    record_id,
+                    description,
+                    ip_address
+                ) VALUES (?, ?, ?, ?, ?, ?)
+            ");
+
+            $stmt->execute([
+
+                $createdBy,
+                'create',
+                'outgoing',
+                $documentId,
+                'Outgoing letter registered: ' . $registerNo,
+                $_SERVER['REMOTE_ADDR'] ?? null
+
+            ]);
+
+
+            // Confirm transaction
+
+            $pdo->commit();
+
+
+            // Success message
+
+            $_SESSION['success'] =
+                "مکتوب په بریالیتوب سره ثبت شو. د ثبت ګڼه: "
+                . $registerNo;
+
+
+            // Prevent duplicate submission on refresh
+
+            header(
+                "Location: " . BASE_URL .
+                "/admin/outgoing/create.php"
+            );
+
+            exit;
+
+        } catch (Throwable $e) {
+
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            error_log($e->getMessage());
+
+            $errors[] = "مکتوب ثبت نه شو. مهرباني وکړئ بیا هڅه وکړئ.";
+        }
+    }
+}
+
+require_once BASE_PATH . '/includes/header.php';
+
+?>
+
+<div class="document-form-card">
+
+    <div class="form-heading">
+        <h2>د نوي صادره مکتوب ثبت</h2>
+        <p>د مکتوب اړوند معلومات په لاندې فورم کې داخل کړئ.</p>
+    </div>
+<?php if (!empty($success)): ?>
+
+    <div class="document-alert alert-success">
+
+        <span>✓</span>
+
+        <?= htmlspecialchars($success) ?>
+
+    </div>
+
+<?php endif; ?>
+
+
+<?php if (!empty($errors)): ?>
+
+    <div class="document-alert alert-error">
+
+        <?php foreach ($errors as $error): ?>
+
+            <p><?= htmlspecialchars($error) ?></p>
+
+        <?php endforeach; ?>
+
+    </div>
+
+<?php endif; ?>
+    <form method="POST" enctype="multipart/form-data">
+    <input type="hidden"
+       name="csrf_token"
+       value="<?= htmlspecialchars(csrfToken()) ?>">
+        <div class="document-form-grid">
+
+            <div class="form-group">
+                <label>د ثبت ګڼه</label>
+                <input type="text"
+                       value="په اتومات ډول ټاکل کېږي"
+                       readonly>
+            </div>
+
+            <div class="form-group">
+                <label for="outgoing_no">د صادرې ګڼه</label>
+                <input type="text"
+                       id="outgoing_no"
+                       name="outgoing_no"
+                       maxlength="50"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="receipt_no">د رسید ګڼه</label>
+                <input type="text"
+                       id="receipt_no"
+                       name="receipt_no"
+                       maxlength="50">
+            </div>
+
+            <div class="form-group">
+                <label for="file_no">د دوسیې ګڼه</label>
+                <input type="text"
+                       id="file_no"
+                       name="file_no"
+                       maxlength="100">
+            </div>
+
+            <div class="form-group full-width">
+                <label for="subject">د مکتوب موضوع</label>
+                <input type="text"
+                       id="subject"
+                       name="subject"
+                       maxlength="500"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="recipient_name">ترلاسه کوونکی</label>
+                <input type="text"
+                       id="recipient_name"
+                       name="recipient_name"
+                       maxlength="200">
+            </div>
+
+            <div class="form-group">
+                <label for="organization_id">اړونده اداره</label>
+
+                <select name="organization_id"
+                        id="organization_id">
+
+                    <option value="">اداره انتخاب کړئ</option>
+
+                    <?php foreach ($organizations as $org): ?>
+
+                        <option value="<?= (int) $org['id'] ?>">
+                            <?= htmlspecialchars($org['organization_name']) ?>
+                        </option>
+
+                    <?php endforeach; ?>
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="letter_date">د مکتوب نېټه</label>
+                <input type="date"
+                       id="letter_date"
+                       name="letter_date">
+            </div>
+
+            <div class="form-group">
+                <label for="registration_date">د ثبت نېټه</label>
+                <input type="date"
+                       id="registration_date"
+                       name="registration_date"
+                       value="<?= date('Y-m-d') ?>"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="urgency">عاجلیت</label>
+
+                <select name="urgency" id="urgency">
+                    <option value="normal">عادي</option>
+                    <option value="urgent">عاجل</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="confidentiality">محرمیت</label>
+
+                <select name="confidentiality"
+                        id="confidentiality">
+
+                    <option value="secret">محرم</option>
+                    <option value="highly_secret">ډېر محرم</option>
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="page_count">د پاڼو شمېر</label>
+                <input type="number"
+                       id="page_count"
+                       name="page_count"
+                       value="1"
+                       min="1"
+                       max="65535"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="approver_name">تأیید کوونکی</label>
+                <input type="text"
+                       id="approver_name"
+                       name="approver_name"
+                       maxlength="200">
+            </div>
+
+            <div class="form-group full-width">
+                <label for="description">توضیحات</label>
+
+                <textarea name="description"
+                          id="description"
+                          rows="5"
+                          placeholder="د مکتوب اړوند توضیحات..."></textarea>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="attachments">د مکتوب عکسونه</label>
+
+                <input type="file"
+                       name="attachments[]"
+                       id="attachments"
+                       accept="image/jpeg,image/png"
+                       multiple>
+
+                <small>تاسو کولای شئ څو عکسونه انتخاب کړئ.</small>
+            </div>
+
+            <div class="form-group">
+                <label>ثبت کوونکی</label>
+
+                <input type="text"
+                       value="<?= htmlspecialchars($_SESSION['admin_name']) ?>"
+                       readonly>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+
+            <button type="submit" class="btn-save">
+                مکتوب ثبتول
+            </button>
+
+            <a href="<?= BASE_URL ?>/admin/dashboard.php"
+               class="btn-cancel">
+                لغوه کول
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+<?php require_once BASE_PATH . '/includes/footer.php'; ?>

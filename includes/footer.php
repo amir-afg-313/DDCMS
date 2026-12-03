@@ -9,7 +9,7 @@
 
 </div>
 
-<script src="../assets/js/admin.js"></script>
+<script src="<?= BASE_URL ?>/assets/js/admin.js"></script>
 
 </body>
 </html>
