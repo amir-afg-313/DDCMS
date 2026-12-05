@@ -1,7 +1,7 @@
 <aside class="sidebar" id="sidebar">
 
     <div class="brand">
-        <div class="brand-icon">📁</div>
+        <div class="brand-icon"><img src="<?=BASE_URL ?>/assets/images/logo.png" alt="Logo"></div>
         <div>
             <h2>د اسنادو مدیریت</h2>
             <small>اداري سیستم</small>
@@ -20,10 +20,10 @@
 
         <span class="nav-title">د اسنادو مدیریت</span>
 
-       <a href="<?= BASE_URL ?>/admin/outgoing/index.php"
-   class="nav-link">
-    <span>📤</span>
-    <span>صادره مکتوبونه</span>
+       <a href="<?= BASE_URL ?>/admin/outgoing/index.php">
+
+    صادره مکتوبونه
+
 </a>
 
         <a href="#" class="nav-link">

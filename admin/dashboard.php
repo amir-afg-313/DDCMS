@@ -45,7 +45,7 @@ require_once "../includes/header.php";
         <p>د خپلې ادارې اسناد په یوه منظم ځای کې مدیریت کړئ.</p>
     </div>
 
-    <div class="welcome-icon">🏛️</div>
+    <div class="welcome-icon"><img src="<?=BASE_URL ?>/assets/images/welcome-icon.jpg" alt="welcome"></div>
 </div>
 
 <div class="section-heading">

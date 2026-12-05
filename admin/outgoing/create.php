@@ -25,6 +25,14 @@ $organizations = $pdo->query("
 
 
 // Handle form submission
+if (
+    $_SERVER['REQUEST_METHOD'] === 'POST' &&
+    empty($_POST) &&
+    empty($_FILES) &&
+    !empty($_SERVER['CONTENT_LENGTH'])
+) {
+    $errors[] = "د فورم یا فایلونو ټول حجم له ټاکلي حد څخه زیات دی.";
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -39,12 +47,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Get form data
 
     $outgoingNo = cleanInput($_POST['outgoing_no'] ?? '');
-    $receiptNo = cleanInput($_POST['receipt_no'] ?? '');
+    
     $fileNo = cleanInput($_POST['file_no'] ?? '');
     $subject = cleanInput($_POST['subject'] ?? '');
-
-    $recipientName = cleanInput($_POST['recipient_name'] ?? '');
-    $organizationId = cleanInput($_POST['organization_id'] ?? '');
 
     $letterDate = cleanInput($_POST['letter_date'] ?? '');
     $registrationDate = cleanInput($_POST['registration_date'] ?? '');
@@ -82,10 +87,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $fields = [
         [$outgoingNo, 50, 'د صادرې ګڼه'],
-        [$receiptNo, 50, 'د رسید ګڼه'],
+       
         [$fileNo, 100, 'د دوسیې ګڼه'],
         [$subject, 500, 'موضوع'],
-        [$recipientName, 200, 'ترلاسه کوونکی'],
+
         [$approverName, 200, 'تأیید کوونکی']
     ];
 
@@ -146,46 +151,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
 
-    // Organization validation
+    // Validate document attachments
 
-    if ($organizationId !== '') {
+$validatedRecipients = [];
 
-        $stmt = $pdo->prepare("
-            SELECT id
-            FROM organizations
-            WHERE id = ?
-            AND is_active = 1
-        ");
+try {
 
-        $stmt->execute([$organizationId]);
+    $validatedRecipients = validateOutgoingRecipients(
+        $pdo,
+        $_POST['recipients'] ?? []
+    );
 
-        if (!ctype_digit($organizationId) || !$stmt->fetch()) {
+} catch (RuntimeException | TypeError $e) {
 
-            $errors[] = "انتخاب شوې اداره ناسمه ده.";
-        }
-    }
-
-
-    // Prevent silently ignoring selected attachments
-
-    foreach (($_FILES['attachments']['error'] ?? []) as $uploadError) {
-
-        if ($uploadError !== UPLOAD_ERR_NO_FILE) {
-
-            $errors[] = "د عکسونو ثبت لا نه دی فعال شوی. اوس له عکس پرته مکتوب ثبت کړئ.";
-            break;
-        }
-    }
-
+    $errors[] = $e instanceof RuntimeException
+        ? $e->getMessage()
+        : 'د ترلاسه کوونکو معلومات ناسم دي.';
+}
 
     // Save document
 
     if (empty($errors)) {
 
-        try {
+    $savedPaths = [];
 
-            $pdo->beginTransaction();
+    try {
 
+        $pdo->beginTransaction();
+    
 
             // Generate automatic registration number
 
@@ -197,82 +190,78 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Insert outgoing letter
 
-            $sql = "INSERT INTO outgoing_letters (
-                        register_no,
-                        outgoing_no,
-                        receipt_no,
-                        file_no,
-                        subject,
-                        recipient_name,
-                        organization_id,
-                        letter_date,
-                        registration_date,
-                        urgency,
-                        confidentiality,
-                        page_count,
-                        description,
-                        approver_name,
-                        created_by
-                    ) VALUES (
-                        :register_no,
-                        :outgoing_no,
-                        :receipt_no,
-                        :file_no,
-                        :subject,
-                        :recipient_name,
-                        :organization_id,
-                        :letter_date,
-                        :registration_date,
-                        :urgency,
-                        :confidentiality,
-                        :page_count,
-                        :description,
-                        :approver_name,
-                        :created_by
-                    )";
+           $sql = "INSERT INTO outgoing_letters (
+    register_no,
+    outgoing_no,
+    file_no,
+    subject,
+    letter_date,
+    registration_date,
+    urgency,
+    confidentiality,
+    page_count,
+    description,
+    approver_name,
+    created_by
+) VALUES (
+    :register_no,
+    :outgoing_no,
+    :file_no,
+    :subject,
+    :letter_date,
+    :registration_date,
+    :urgency,
+    :confidentiality,
+    :page_count,
+    :description,
+    :approver_name,
+    :created_by
+)";
 
-            $stmt = $pdo->prepare($sql);
+          $stmt = $pdo->prepare($sql);
 
-            $stmt->execute([
+$stmt->execute([
 
-                'register_no' => $registerNo,
+    'register_no' => $registerNo,
 
-                'outgoing_no' => $outgoingNo,
+    'outgoing_no' => $outgoingNo,
 
-                'receipt_no' => $receiptNo === '' ? null : $receiptNo,
+    'file_no' => $fileNo === '' ? null : $fileNo,
 
-                'file_no' => $fileNo === '' ? null : $fileNo,
+    'subject' => $subject,
 
-                'subject' => $subject,
+    'letter_date' => $letterDate === ''
+        ? null : $letterDate,
 
-                'recipient_name' => $recipientName === '' ? null : $recipientName,
+    'registration_date' => $registrationDate,
 
-                'organization_id' => $organizationId === '' ? null : $organizationId,
+    'urgency' => $urgency,
 
-                'letter_date' => $letterDate === '' ? null : $letterDate,
+    'confidentiality' => $confidentiality,
 
-                'registration_date' => $registrationDate,
+    'page_count' => $pageCount,
 
-                'urgency' => $urgency,
+    'description' => $description === ''
+        ? null : $description,
 
-                'confidentiality' => $confidentiality,
+    'approver_name' => $approverName === ''
+        ? null : $approverName,
 
-                'page_count' => $pageCount,
+    'created_by' => $createdBy
 
-                'description' => $description === '' ? null : $description,
-
-                'approver_name' => $approverName === '' ? null : $approverName,
-
-                'created_by' => $createdBy
-
-            ]);
+]);
 
 
             // Get inserted document ID
 
             $documentId = $pdo->lastInsertId();
 
-
+   saveOutgoingRecipients(
+    $pdo,
+    $documentId,
+    $validatedRecipients,
+    $savedPaths
+);
             // Save audit log
 
             $stmt = $pdo->prepare("
@@ -311,6 +300,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
             // Prevent duplicate submission on refresh
+        
 
             header(
                 "Location: " . BASE_URL .
@@ -321,17 +311,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         } catch (Throwable $e) {
 
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
+    foreach ($savedPaths as $path) {
+
+        if (is_file($path)) {
+
+            if (!unlink($path)) {
+                error_log('File cleanup failed: ' . $path);
             }
-
-            error_log($e->getMessage());
-
-            $errors[] = "مکتوب ثبت نه شو. مهرباني وکړئ بیا هڅه وکړئ.";
         }
     }
+
+    error_log($e->getMessage());
+
+    $errors[] = "مکتوب ثبت نه شو. مهرباني وکړئ بیا هڅه وکړئ.";
 }
 
+    }}
 require_once BASE_PATH . '/includes/header.php';
 
 ?>
@@ -391,14 +390,6 @@ require_once BASE_PATH . '/includes/header.php';
             </div>
 
             <div class="form-group">
-                <label for="receipt_no">د رسید ګڼه</label>
-                <input type="text"
-                       id="receipt_no"
-                       name="receipt_no"
-                       maxlength="50">
-            </div>
-
-            <div class="form-group">
                 <label for="file_no">د دوسیې ګڼه</label>
                 <input type="text"
                        id="file_no"
@@ -415,32 +406,6 @@ require_once BASE_PATH . '/includes/header.php';
                        required>
             </div>
 
-            <div class="form-group">
-                <label for="recipient_name">ترلاسه کوونکی</label>
-                <input type="text"
-                       id="recipient_name"
-                       name="recipient_name"
-                       maxlength="200">
-            </div>
-
-            <div class="form-group">
-                <label for="organization_id">اړونده اداره</label>
-
-                <select name="organization_id"
-                        id="organization_id">
-
-                    <option value="">اداره انتخاب کړئ</option>
-
-                    <?php foreach ($organizations as $org): ?>
-
-                        <option value="<?= (int) $org['id'] ?>">
-                            <?= htmlspecialchars($org['organization_name']) ?>
-                        </option>
-
-                    <?php endforeach; ?>
-
-                </select>
-            </div>
 
             <div class="form-group">
                 <label for="letter_date">د مکتوب نېټه</label>
@@ -506,19 +471,142 @@ require_once BASE_PATH . '/includes/header.php';
                           rows="5"
                           placeholder="د مکتوب اړوند توضیحات..."></textarea>
             </div>
+<div class="form-group full-width">
 
-            <div class="form-group full-width">
-                <label for="attachments">د مکتوب عکسونه</label>
+    <div class="recipients-header">
 
-                <input type="file"
-                       name="attachments[]"
-                       id="attachments"
-                       accept="image/jpeg,image/png"
-                       multiple>
+        <h3>ترلاسه کوونکې ادارې</h3>
 
-                <small>تاسو کولای شئ څو عکسونه انتخاب کړئ.</small>
+        <button type="button"
+                id="addRecipient"
+                class="add-recipient-btn">
+
+            + بله اداره اضافه کړئ
+
+        </button>
+
+    </div>
+
+    <div id="recipientsContainer"></div>
+
+</div>
+
+
+<template id="recipientTemplate">
+
+    <div class="recipient-card">
+
+        <div class="recipient-header">
+
+            <h4 class="recipient-title"></h4>
+
+            <button type="button"
+                    class="remove-recipient">
+
+                حذف
+
+            </button>
+
+        </div>
+
+        <div class="document-form-grid">
+
+            <!-- Organization -->
+
+            <div class="form-group">
+
+                <label>ترلاسه کوونکې اداره *</label>
+
+                <select
+                    name="recipients[__KEY__][organization_id]"
+                    required>
+
+                    <option value="">
+                        اداره انتخاب کړئ
+                    </option>
+
+                    <?php foreach ($organizations as $org): ?>
+
+                        <option value="<?= (int) $org['id'] ?>">
+
+                            <?= htmlspecialchars(
+                                $org['organization_name'],
+                                ENT_QUOTES,
+                                'UTF-8'
+                            ) ?>
+
+                        </option>
+
+                    <?php endforeach; ?>
+
+                </select>
+
             </div>
 
+
+            <!-- Receipt Number -->
+
+            <div class="form-group">
+
+                <label>د رسید ګڼه *</label>
+
+                <input type="text"
+                       name="recipients[__KEY__][receipt_no]"
+                       maxlength="50"
+                       required>
+
+            </div>
+
+
+            <!-- Recipient Name -->
+
+            <div class="form-group full-width">
+
+                <label>ترلاسه کوونکی</label>
+
+                <input type="text"
+                       name="recipients[__KEY__][recipient_name]"
+                       maxlength="200">
+
+            </div>
+
+
+            <!-- Image -->
+
+            <div class="form-group">
+
+                <label>د مکتوب عکس</label>
+
+                <input type="file"
+                       name="recipient_image[__KEY__]"
+                       class="recipient-image"
+                       accept="image/jpeg,image/png">
+
+                <div class="image-preview"></div>
+
+            </div>
+
+
+            <!-- PDF -->
+
+            <div class="form-group">
+
+                <label>د مکتوب PDF فایل</label>
+
+                <input type="file"
+                       name="recipient_pdf[__KEY__]"
+                       class="recipient-pdf"
+                       accept="application/pdf,.pdf">
+
+                <div class="pdf-preview"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</template>
             <div class="form-group">
                 <label>ثبت کوونکی</label>
 

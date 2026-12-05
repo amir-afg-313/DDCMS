@@ -73,3 +73,427 @@ function cleanInput($value): string
 {
     return is_string($value) ? trim($value) : '';
 }
+
+function validateAttachments(array $files): array
+{
+    $validatedFiles = [];
+
+    $allowedTypes = [
+        'image/jpeg'      => 'jpg',
+        'image/png'       => 'png',
+        'application/pdf' => 'pdf'
+    ];
+
+    $imageCount = 0;
+    $pdfCount = 0;
+
+    if (empty($files['name'])) {
+        return [];
+    }
+
+    if (count($files['name']) > MAX_ATTACHMENTS) {
+
+        throw new RuntimeException(
+            'یوازې یو عکس او یو PDF فایل انتخاب کړئ.'
+        );
+    }
+
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+
+    foreach ($files['name'] as $index => $name) {
+
+        $error = $files['error'][$index];
+
+        if ($error === UPLOAD_ERR_NO_FILE) {
+            continue;
+        }
+
+        if ($error !== UPLOAD_ERR_OK) {
+
+            throw new RuntimeException(
+                'د فایل په پورته کولو کې ستونزه رامنځته شوه.'
+            );
+        }
+
+        $tmpName = $files['tmp_name'][$index];
+
+        if (!is_uploaded_file($tmpName)) {
+
+            throw new RuntimeException(
+                'انتخاب شوی فایل ناسم دی.'
+            );
+        }
+
+        $size = filesize($tmpName);
+
+        $mimeType = $finfo->file($tmpName);
+
+        if (!isset($allowedTypes[$mimeType])) {
+
+            throw new RuntimeException(
+                'یوازې JPG، PNG او PDF فایلونه د منلو وړ دي.'
+            );
+        }
+
+        if ($size === false || $size < 1) {
+
+            throw new RuntimeException(
+                'انتخاب شوی فایل تش یا خراب دی.'
+            );
+        }
+
+
+        // Image validation
+
+        if (in_array(
+            $mimeType,
+            ['image/jpeg', 'image/png'],
+            true
+        )) {
+
+            $imageCount++;
+
+            if ($imageCount > 1) {
+
+                throw new RuntimeException(
+                    'یوازې یو عکس انتخاب کړئ.'
+                );
+            }
+
+            if ($size > MAX_IMAGE_SIZE) {
+
+                throw new RuntimeException(
+                    'د عکس حجم باید له ۱۰ مېګابایټ څخه زیات نه وي.'
+                );
+            }
+
+            if (@getimagesize($tmpName) === false) {
+
+                throw new RuntimeException(
+                    'انتخاب شوی عکس ناسم دی.'
+                );
+            }
+        }
+
+
+        // PDF validation
+
+        if ($mimeType === 'application/pdf') {
+
+            $pdfCount++;
+
+            if ($pdfCount > 1) {
+
+                throw new RuntimeException(
+                    'یوازې یو PDF فایل انتخاب کړئ.'
+                );
+            }
+
+            if ($size > MAX_PDF_SIZE) {
+
+                throw new RuntimeException(
+                    'د PDF حجم باید له ۵۰ مېګابایټ څخه زیات نه وي.'
+                );
+            }
+
+            $signature = file_get_contents(
+                $tmpName,
+                false,
+                null,
+                0,
+                5
+            );
+
+            if ($signature !== '%PDF-') {
+
+                throw new RuntimeException(
+                    'انتخاب شوی PDF فایل ناسم دی.'
+                );
+            }
+        }
+
+
+        // Validated file information
+
+        $validatedFiles[] = [
+            'original_name' => basename($name),
+            'tmp_name'      => $tmpName,
+            'size'          => $size,
+            'mime_type'     => $mimeType,
+            'extension'     => $allowedTypes[$mimeType]
+        ];
+    }
+
+    return $validatedFiles;
+}
+
+function saveOutgoingAttachments(
+    PDO $pdo,
+    string $documentId,
+    string $recipientId,
+    array $files,
+    array &$savedPaths
+): void {
+
+    $relativeDir = 'outgoing/'
+                 . $documentId . '/'
+                 . $recipientId;
+
+    $uploadDir = DOCUMENT_STORAGE
+               . '/' . $relativeDir;
+
+    if (!is_dir($uploadDir)) {
+
+        if (!mkdir($uploadDir, 0750, true)) {
+            throw new RuntimeException(
+                'د فایلونو فولډر جوړ نه شو.'
+            );
+        }
+    }
+
+    $stmt = $pdo->prepare("
+        INSERT INTO document_attachments (
+            outgoing_id,
+            outgoing_recipient_id,
+            file_name,
+            stored_name,
+            file_path,
+            mime_type,
+            file_size,
+            page_number
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    ");
+
+    foreach ($files as $file) {
+
+        $storedName = bin2hex(random_bytes(32))
+                    . '.'
+                    . $file['extension'];
+
+        $destination = $uploadDir
+                     . '/'
+                     . $storedName;
+
+        if (!move_uploaded_file(
+            $file['tmp_name'],
+            $destination
+        )) {
+            throw new RuntimeException(
+                'د مکتوب فایل ثبت نه شو.'
+            );
+        }
+
+        $savedPaths[] = $destination;
+
+        $stmt->execute([
+            $documentId,
+            $recipientId,
+            $file['original_name'],
+            $storedName,
+            $relativeDir . '/' . $storedName,
+            $file['mime_type'],
+            $file['size'],
+            $file['mime_type'] === 'application/pdf'
+                ? null
+                : 1
+        ]);
+    }
+}
+
+function validateRecipientFiles(string $key): array
+{
+    $files = [
+        'name' => [],
+        'tmp_name' => [],
+        'error' => [],
+        'size' => [],
+        'type' => []
+    ];
+
+    foreach (['recipient_image', 'recipient_pdf'] as $field) {
+
+        $singleFile = [];
+
+        foreach (array_keys($files) as $property) {
+
+            $singleFile[$property] =
+                $_FILES[$field][$property][$key]
+                ?? ($property === 'error'
+                    ? UPLOAD_ERR_NO_FILE
+                    : '');
+        }
+
+        $validated = validateAttachments([
+            'name' => [$singleFile['name']],
+            'tmp_name' => [$singleFile['tmp_name']],
+            'error' => [$singleFile['error']],
+            'size' => [$singleFile['size']],
+            'type' => [$singleFile['type']]
+        ]);
+
+        foreach ($validated as $file) {
+
+            if (
+                $field === 'recipient_image' &&
+                !in_array(
+                    $file['mime_type'],
+                    ['image/jpeg', 'image/png'],
+                    true
+                )
+            ) {
+                throw new RuntimeException(
+                    'د عکس په برخه کې یوازې عکس انتخاب کړئ.'
+                );
+            }
+
+            if (
+                $field === 'recipient_pdf' &&
+                $file['mime_type'] !== 'application/pdf'
+            ) {
+                throw new RuntimeException(
+                    'د PDF په برخه کې یوازې PDF انتخاب کړئ.'
+                );
+            }
+
+            $result[] = $file;
+        }
+    }
+
+    return $result ?? [];
+}
+function validateOutgoingRecipients(
+    PDO $pdo,
+    array $recipients
+): array {
+
+    if (
+        count($recipients) < 1 ||
+        count($recipients) > MAX_RECIPIENTS
+    ) {
+        throw new RuntimeException(
+            'د ترلاسه کوونکو ادارو شمېر ناسم دی.'
+        );
+    }
+
+    $validated = [];
+
+    $usedOrganizations = [];
+
+    $stmt = $pdo->prepare("
+        SELECT id
+        FROM organizations
+        WHERE id = ?
+        AND is_active = 1
+    ");
+
+    foreach ($recipients as $key => $recipient) {
+
+        if (!is_array($recipient)) {
+            throw new RuntimeException(
+                'د ادارې معلومات ناسم دي.'
+            );
+        }
+
+        $organizationId = filter_var(
+            $recipient['organization_id'] ?? '',
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        $receiptNo = cleanInput(
+            $recipient['receipt_no'] ?? ''
+        );
+
+        $recipientName = cleanInput(
+            $recipient['recipient_name'] ?? ''
+        );
+
+        if (!$organizationId) {
+            throw new RuntimeException(
+                'ترلاسه کوونکې اداره انتخاب کړئ.'
+            );
+        }
+
+        if ($receiptNo === '') {
+            throw new RuntimeException(
+                'د هرې ادارې د رسید ګڼه لازمي ده.'
+            );
+        }
+
+        if (
+            mb_strlen($receiptNo) > 50 ||
+            mb_strlen($recipientName) > 200
+        ) {
+            throw new RuntimeException(
+                'د ترلاسه کوونکي معلومات له ټاکلي حد څخه اوږده دي.'
+            );
+        }
+
+        if (in_array(
+            $organizationId,
+            $usedOrganizations,
+            true
+        )) {
+            throw new RuntimeException(
+                'یوه اداره دوه ځله نه شي انتخابېدای.'
+            );
+        }
+
+        $stmt->execute([$organizationId]);
+
+        if (!$stmt->fetchColumn()) {
+            throw new RuntimeException(
+                'انتخاب شوې اداره ناسمه ده.'
+            );
+        }
+
+        $usedOrganizations[] = $organizationId;
+
+        $validated[] = [
+            'organization_id' => $organizationId,
+            'receipt_no' => $receiptNo,
+            'recipient_name' => $recipientName,
+            'files' => validateRecipientFiles((string) $key)
+        ];
+    }
+
+    return $validated;
+}
+function saveOutgoingRecipients(
+    PDO $pdo,
+    string $documentId,
+    array $recipients,
+    array &$savedPaths
+): void {
+
+    $stmt = $pdo->prepare("
+        INSERT INTO outgoing_recipients (
+            outgoing_id,
+            organization_id,
+            receipt_no,
+            recipient_name
+        ) VALUES (?, ?, ?, ?)
+    ");
+
+    foreach ($recipients as $recipient) {
+
+        $stmt->execute([
+            $documentId,
+            $recipient['organization_id'],
+            $recipient['receipt_no'],
+            $recipient['recipient_name'] === ''
+                ? null
+                : $recipient['recipient_name']
+        ]);
+
+        $recipientId = $pdo->lastInsertId();
+
+        saveOutgoingAttachments(
+            $pdo,
+            $documentId,
+            $recipientId,
+            $recipient['files'],
+            $savedPaths
+        );
+    }
+}

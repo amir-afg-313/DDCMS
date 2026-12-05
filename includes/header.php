@@ -36,7 +36,7 @@ $page_title = $page_title ?? "ډشبورډ";
             </div>
 
             <div class="admin-profile">
-                <div class="admin-avatar">م</div>
+                <div class="admin-avatar"><img src="<?=BASE_URL ?>/assets/images/Admin.png" alt="Admin"></div>
 
                 <div>
                     <strong>

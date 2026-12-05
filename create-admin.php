@@ -2,9 +2,9 @@
 
 require_once "config/database.php";
 
-$full_name = "Ahmad Shah AMir";
-$username = "@Amir";
-$plain_password = "Admin@123456";
+$full_name = "څلورمي امنیتي حوزي دفتر آمریت";
+$username = "@office";
+$plain_password = "office@123456";
 
 $hashed_password = password_hash(
     $plain_password,
