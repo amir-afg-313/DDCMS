@@ -55,29 +55,95 @@ document.addEventListener("DOMContentLoaded", function () {
     let nextKey = 0;
 
     const maxRecipients = 20;
+    
+    const counter =
+    document.getElementById("recipientCounter");
 
 
-    function updateNumbers() {
+// Collapse or expand recipient
 
-        const cards =
-            container.querySelectorAll(".recipient-card");
+function setRecipientCollapsed(card, collapsed) {
 
-        cards.forEach((card, index) => {
+    card.classList.toggle(
+        "recipient-collapsed",
+        collapsed
+    );
 
-            card.querySelector(".recipient-title")
-                .textContent = "ترلاسه کوونکې اداره " + (index + 1);
+    const toggle =
+        card.querySelector(".toggle-recipient");
 
-            card.querySelector(".remove-recipient")
-                .disabled = cards.length === 1;
+    toggle.setAttribute(
+        "aria-expanded",
+        String(!collapsed)
+    );
 
-        });
+    toggle.title = collapsed
+        ? "معلومات ښکاره کړئ"
+        : "معلومات راټول کړئ";
+}
 
-        addButton.disabled =
-            cards.length >= maxRecipients;
+
+// Update recipient heading
+
+function updateRecipientSummary(card) {
+
+    const organization =
+        card.querySelector(
+            'select[name$="[organization_id]"]'
+        );
+
+    const receipt =
+        card.querySelector(
+            'input[name$="[receipt_no]"]'
+        );
+
+    const summary =
+        card.querySelector(".recipient-summary");
+
+    const title =
+        card.querySelector(".recipient-title");
+
+    const index = Array.from(
+        container.children
+    ).indexOf(card) + 1;
+
+    title.textContent = organization.value
+        ? organization.options[
+            organization.selectedIndex
+          ].text
+        : "ترلاسه کوونکې اداره " + index;
+
+    summary.textContent = receipt.value.trim()
+        ? "د رسید ګڼه: " + receipt.value.trim()
+        : "د ادارې معلومات داخل کړئ";
+}
+
+   function updateNumbers() {
+
+    const cards =
+        container.querySelectorAll(".recipient-card");
+
+    cards.forEach(card => {
+
+        updateRecipientSummary(card);
+
+        card.querySelector(".remove-recipient")
+            .disabled = cards.length === 1;
+
+    });
+
+    if (counter) {
+
+        counter.textContent =
+            cards.length + " ادارې";
     }
 
+    addButton.disabled =
+        cards.length >= maxRecipients;
+}
 
-    function addRecipient() {
+
+    function addRecipient(shouldScroll = true) {
 
         if (container.children.length >= maxRecipients) {
 
@@ -93,6 +159,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const card =
             fragment.querySelector(".recipient-card");
+           // Collapse previous recipient cards
+
+container.querySelectorAll(".recipient-card")
+    .forEach(existingCard => {
+
+        setRecipientCollapsed(
+            existingCard,
+            true
+        );
+
+    }); 
 
         card.querySelectorAll("[name]").forEach(field => {
 
@@ -101,7 +178,44 @@ document.addEventListener("DOMContentLoaded", function () {
 
         });
 
+    // Expand and collapse button
 
+card.querySelector(".toggle-recipient")
+    .addEventListener("click", function () {
+
+        const collapsed =
+            card.classList.contains(
+                "recipient-collapsed"
+            );
+
+        setRecipientCollapsed(
+            card,
+            !collapsed
+        );
+
+    });
+
+
+// Update heading when organization changes
+
+card.querySelector(
+    'select[name$="[organization_id]"]'
+).addEventListener("change", function () {
+
+    updateRecipientSummary(card);
+
+});
+
+
+// Update receipt number in heading
+
+card.querySelector(
+    'input[name$="[receipt_no]"]'
+).addEventListener("input", function () {
+
+    updateRecipientSummary(card);
+
+});
         // Remove recipient
 
         card.querySelector(".remove-recipient")
@@ -224,13 +338,63 @@ document.addEventListener("DOMContentLoaded", function () {
             pdfPreview.appendChild(item);
         });
 
-        container.appendChild(fragment);
+       container.appendChild(fragment);
 
-        updateNumbers();
+setRecipientCollapsed(card, false);
+
+updateNumbers();
+
+if (shouldScroll) {
+
+    const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    requestAnimationFrame(() => {
+
+        card.scrollIntoView({
+
+            behavior: reduceMotion
+                ? "instant"
+                : "smooth",
+
+            block: "start"
+
+        });
+
+        const organization = card.querySelector(
+            'select[name$="[organization_id]"]'
+        );
+
+        organization.focus({
+            preventScroll: true
+        });
+
+    });
+}
     }
 
-    addButton.addEventListener("click", addRecipient);
+  addButton.addEventListener("click", function () {
 
-    addRecipient();
+    addRecipient(true);
+
+});
+
+// Create first recipient without scrolling
+
+addRecipient(false);
+container.addEventListener("invalid", function (event) {
+
+    const card = event.target.closest(
+        ".recipient-card"
+    );
+
+    if (card) {
+
+        setRecipientCollapsed(card, false);
+
+    }
+
+}, true);
 
 });

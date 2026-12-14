@@ -473,21 +473,42 @@ require_once BASE_PATH . '/includes/header.php';
             </div>
 <div class="form-group full-width">
 
+    <div class="form-group full-width">
+
     <div class="recipients-header">
 
-        <h3>ترلاسه کوونکې ادارې</h3>
+        <div>
+            <h3>ترلاسه کوونکې ادارې</h3>
 
-        <button type="button"
-                id="addRecipient"
-                class="add-recipient-btn">
+            <p class="recipient-description">
+                د هرې ادارې معلومات او اړوند اسناد ثبت کړئ.
+            </p>
+        </div>
 
-            + بله اداره اضافه کړئ
-
-        </button>
+        <span id="recipientCounter"
+              class="recipient-counter">
+            ۱ اداره
+        </span>
 
     </div>
 
     <div id="recipientsContainer"></div>
+
+    <button type="button"
+            id="addRecipient"
+            class="add-recipient-modern">
+
+        <span class="add-recipient-icon">+</span>
+
+        <strong>بله اداره اضافه کړئ</strong>
+
+        <small>
+            د نوې ترلاسه کوونکې ادارې ثبت
+        </small>
+
+    </button>
+
+</div>
 
 </div>
 
@@ -498,18 +519,44 @@ require_once BASE_PATH . '/includes/header.php';
 
         <div class="recipient-header">
 
-            <h4 class="recipient-title"></h4>
+    <div class="recipient-heading-icon">
+        🏢
+    </div>
 
-            <button type="button"
-                    class="remove-recipient">
+    <div class="recipient-heading-info">
 
-                حذف
+        <h4 class="recipient-title"></h4>
 
-            </button>
+        <span class="recipient-summary">
+            د ادارې معلومات داخل کړئ
+        </span>
 
-        </div>
+    </div>
 
-        <div class="document-form-grid">
+    <div class="recipient-header-actions">
+
+        <button type="button"
+                class="toggle-recipient"
+                aria-expanded="true"
+                title="معلومات راټولول">
+
+            <span class="toggle-arrow">⌃</span>
+
+        </button>
+
+        <button type="button"
+                class="remove-recipient"
+                title="اداره حذف کړئ">
+
+            ×
+
+        </button>
+
+    </div>
+
+</div>
+
+       <div class="document-form-grid recipient-body">
 
             <!-- Organization -->
 

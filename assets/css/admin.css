@@ -1944,3 +1944,299 @@ a {
     }
 
 }
+
+/* ========================================
+   MODERN RECIPIENT ACCORDION
+======================================== */
+
+.recipients-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.recipient-description {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 7px 0 0;
+}
+
+.recipient-counter {
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+
+/* Recipient Card */
+
+.recipient-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 0;
+    margin-bottom: 18px;
+    overflow: hidden;
+    scroll-margin-top: 100px;
+    box-shadow: 0 3px 12px #0f172a06;
+    transition: border-color 0.2s,
+                box-shadow 0.2s;
+}
+
+.recipient-card:hover {
+    border-color: #bfdbfe;
+}
+
+.recipient-card:not(.recipient-collapsed) {
+    border-color: #93c5fd;
+    box-shadow: 0 4px 18px #2563eb0d;
+}
+
+
+/* Recipient Header */
+
+.recipient-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 18px 20px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    margin: 0;
+}
+
+.recipient-heading-icon {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #dbeafe;
+    border-radius: 11px;
+    font-size: 22px;
+}
+
+.recipient-heading-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.recipient-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 6px;
+    overflow-wrap: anywhere;
+}
+
+.recipient-summary {
+    color: #64748b;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+
+/* Header Buttons */
+
+.recipient-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toggle-recipient,
+.recipient-header .remove-recipient {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    font-size: 22px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.toggle-recipient {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.toggle-recipient:hover {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.recipient-header .remove-recipient {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.recipient-header .remove-recipient:hover {
+    background: #fecaca;
+}
+
+.recipient-header .remove-recipient:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.toggle-arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+
+
+/* Recipient Body */
+
+.recipient-body {
+    padding: 24px;
+}
+
+.recipient-collapsed .recipient-body {
+    display: none;
+}
+
+.recipient-collapsed .recipient-header {
+    border-bottom: none;
+}
+
+.recipient-collapsed .toggle-arrow {
+    transform: rotate(180deg);
+}
+
+
+/* Add New Recipient Button */
+
+.add-recipient-modern {
+    width: 100%;
+    min-height: 130px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    background: #f8faff;
+    border: 2px dashed #bfdbfe;
+    border-radius: 14px;
+
+    padding: 20px;
+    margin-top: 15px;
+
+    color: #2563eb;
+    font-family: inherit;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.add-recipient-modern:hover {
+    background: #eff6ff;
+    border-color: #2563eb;
+}
+
+.add-recipient-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 50%;
+    background: #dbeafe;
+
+    font-size: 28px;
+    font-weight: 400;
+
+    transition: 0.25s ease;
+}
+
+.add-recipient-modern:hover .add-recipient-icon {
+    background: #2563eb;
+    color: #ffffff;
+    transform: scale(1.08);
+}
+
+.add-recipient-modern strong {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.add-recipient-modern small {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.add-recipient-modern:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* Keyboard Accessibility */
+
+.toggle-recipient:focus-visible,
+.remove-recipient:focus-visible,
+.add-recipient-modern:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+
+/* Responsive Design */
+
+@media (max-width: 600px) {
+
+    .recipient-header {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .recipient-body {
+        padding: 16px;
+    }
+
+    .recipient-heading-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
+    }
+
+    .recipient-title {
+        font-size: 13px;
+    }
+
+    .recipient-summary {
+        font-size: 11px;
+    }
+
+    .recipient-header-actions {
+        gap: 5px;
+    }
+
+    .add-recipient-modern {
+        min-height: 115px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .recipient-card,
+    .toggle-arrow,
+    .add-recipient-modern,
+    .add-recipient-icon {
+        transition: none;
+    }
+}

@@ -20,7 +20,7 @@
 
         <span class="nav-title">د اسنادو مدیریت</span>
 
-       <a href="<?= BASE_URL ?>/admin/outgoing/index.php">
+       <a class="nav-link" href="<?= BASE_URL ?>/admin/outgoing/index.php">
 
     صادره مکتوبونه
 
