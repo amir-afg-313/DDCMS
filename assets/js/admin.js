@@ -127,8 +127,13 @@ function updateRecipientSummary(card) {
 
         updateRecipientSummary(card);
 
-        card.querySelector(".remove-recipient")
-            .disabled = cards.length === 1;
+        card.querySelector(".remove-recipient").disabled =
+    cards.length === 1 ||
+    card.dataset.existing === "1";
+    if (card.dataset.existing === "1") {
+
+    return;
+}
 
     });
 
@@ -143,7 +148,93 @@ function updateRecipientSummary(card) {
 }
 
 
-    function addRecipient(shouldScroll = true) {
+function renderExistingAttachments(card, files) {
+
+    files.forEach(file => {
+
+        const isImage = [
+            "image/jpeg",
+            "image/png"
+        ].includes(file.mime_type);
+
+        const isPdf =
+            file.mime_type === "application/pdf";
+
+        if (!isImage && !isPdf) return;
+
+        const container = card.querySelector(
+            isImage
+                ? ".existing-recipient-image"
+                : ".existing-recipient-pdf"
+        );
+
+        if (!container) return;
+
+        const fileId = Number(file.id);
+
+        if (
+            !Number.isSafeInteger(fileId) ||
+            fileId < 1
+        ) return;
+
+        const url =
+            "attachment.php?id=" + fileId;
+
+        const box = document.createElement("div");
+
+        box.className = "edit-existing-file";
+
+        if (isImage) {
+
+            const image = document.createElement("img");
+
+            image.src = url;
+            image.alt = "موجود عکس";
+            image.loading = "lazy";
+
+            box.appendChild(image);
+
+        } else {
+
+            const icon = document.createElement("span");
+
+            icon.className = "edit-pdf-icon";
+
+            icon.textContent = "PDF";
+
+            box.appendChild(icon);
+        }
+
+        const info = document.createElement("div");
+
+        info.className = "edit-file-info";
+
+        const name = document.createElement("strong");
+
+        name.textContent = file.file_name;
+
+        const status = document.createElement("small");
+
+        status.textContent = "موجود فایل";
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "فایل وګورئ";
+
+        info.append(name, status, link);
+
+        box.appendChild(info);
+
+        container.appendChild(box);
+    });
+}
+   function addRecipient(
+    shouldScroll = true,
+    existing = null
+) {
 
         if (container.children.length >= maxRecipients) {
 
@@ -177,6 +268,60 @@ container.querySelectorAll(".recipient-card")
                 field.name.replace("__KEY__", key);
 
         });
+    if (existing) {
+
+    card.dataset.existing = "1";
+
+    const recordId = card.querySelector(
+        ".recipient-record-id"
+    );
+
+    const organization = card.querySelector(
+        'select[name$="[organization_id]"]'
+    );
+
+    const receipt = card.querySelector(
+        'input[name$="[receipt_no]"]'
+    );
+
+    const recipientName = card.querySelector(
+        'input[name$="[recipient_name]"]'
+    );
+
+    if (recordId) {
+
+        recordId.value = existing.id;
+    }
+
+    organization.value =
+        existing.organization_id ?? "";
+
+    receipt.value =
+        existing.receipt_no ?? "";
+
+    recipientName.value =
+        existing.recipient_name ?? "";
+
+    // Preserve existing organization identity.
+
+    if (organization.value !== "") {
+
+        const hidden = document.createElement("input");
+
+        hidden.type = "hidden";
+        hidden.name = organization.name;
+        hidden.value = organization.value;
+
+        card.appendChild(hidden);
+
+        organization.disabled = true;
+    }
+
+    renderExistingAttachments(
+        card,
+        existing.attachments || []
+    );
+}
 
     // Expand and collapse button
 
@@ -382,7 +527,57 @@ if (shouldScroll) {
 
 // Create first recipient without scrolling
 
-addRecipient(false);
+const existingData = document.getElementById(
+    "existingRecipientsData"
+);
+
+if (existingData) {
+
+    try {
+
+        const recipients = JSON.parse(
+            existingData.textContent
+        );
+
+        if (recipients.length > 0) {
+
+            recipients.forEach(recipient => {
+
+                addRecipient(false, recipient);
+
+            });
+
+        } else {
+
+            addRecipient(false);
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Could not load existing recipients.",
+            error
+        );
+
+        addButton.disabled = true;
+
+        const submitButtons =
+            container.closest("form")
+                .querySelectorAll('[type="submit"]');
+
+        submitButtons.forEach(button => {
+            button.disabled = true;
+        });
+
+        alert("د پخوانیو ادارو معلومات ترلاسه نه شول.");
+    }
+
+} else {
+
+    // Normal create page
+
+    addRecipient(false);
+}
 container.addEventListener("invalid", function (event) {
 
     const card = event.target.closest(

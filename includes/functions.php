@@ -497,3 +497,110 @@ function saveOutgoingRecipients(
         );
     }
 }
+
+function updateRecipientAttachments(
+    PDO $pdo,
+    string $documentId,
+    string $recipientId,
+    array $files,
+    array &$savedPaths,
+    array &$oldPaths
+): void {
+
+    foreach ($files as $file) {
+
+        $isPdf = $file['mime_type'] === 'application/pdf';
+
+        $condition = $isPdf
+            ? "mime_type = 'application/pdf'"
+            : "mime_type IN ('image/jpeg', 'image/png')";
+
+        $stmt = $pdo->prepare("
+            SELECT id, file_path
+            FROM document_attachments
+            WHERE outgoing_id = ?
+            AND outgoing_recipient_id = ?
+            AND $condition
+            FOR UPDATE
+        ");
+
+        $stmt->execute([
+            $documentId,
+            $recipientId
+        ]);
+
+        $existingFiles = $stmt->fetchAll();
+
+        foreach ($existingFiles as $existing) {
+
+            $oldPaths[] = $existing['file_path'];
+
+            $delete = $pdo->prepare("
+                DELETE FROM document_attachments
+                WHERE id = ?
+            ");
+
+            $delete->execute([
+                $existing['id']
+            ]);
+        }
+
+        saveOutgoingAttachments(
+            $pdo,
+            $documentId,
+            $recipientId,
+            [$file],
+            $savedPaths
+        );
+    }
+}
+
+function removeReplacedOutgoingFiles(
+    PDO $pdo,
+    array $paths
+): void {
+
+    $root = realpath(
+        DOCUMENT_STORAGE . '/outgoing'
+    );
+
+    if ($root === false) {
+        return;
+    }
+
+    $stmt = $pdo->prepare("
+        SELECT COUNT(*)
+        FROM document_attachments
+        WHERE file_path = ?
+    ");
+
+    foreach (array_unique($paths) as $path) {
+
+        $stmt->execute([$path]);
+
+        if ((int) $stmt->fetchColumn() > 0) {
+            continue;
+        }
+
+        $absolutePath = realpath(
+            DOCUMENT_STORAGE . '/' . $path
+        );
+
+        if (
+            $absolutePath !== false &&
+            strpos(
+                $absolutePath,
+                $root . DIRECTORY_SEPARATOR
+            ) === 0 &&
+            is_file($absolutePath)
+        ) {
+
+            if (!unlink($absolutePath)) {
+
+                error_log(
+                    'Could not remove replaced attachment.'
+                );
+            }
+        }
+    }
+}

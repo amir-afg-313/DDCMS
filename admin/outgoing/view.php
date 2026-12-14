@@ -5,7 +5,9 @@ require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/functions.php';
 
 requireLogin();
+$success = $_SESSION['success'] ?? '';
 
+unset($_SESSION['success']);
 $page_title = "د صادره مکتوب کتنه";
 
 // Escape HTML output
@@ -158,7 +160,15 @@ require_once BASE_PATH . '/includes/header.php';
 
 ?>
 <div class="document-view-page" dir="rtl">
+<?php if ($success !== ''): ?>
 
+    <div class="document-alert alert-success">
+
+        <?= viewEscape($success) ?>
+
+    </div>
+
+<?php endif; ?>
     <!-- Page Header -->
 
     <div class="dv-page-header">
@@ -193,6 +203,12 @@ require_once BASE_PATH . '/includes/header.php';
                 ← بېرته لېست ته
 
             </a>
+            <a href="edit.php?id=<?= (int) $id ?>"
+   class="dv-btn dv-btn-view">
+
+    مکتوب اصلاح کړئ
+
+</a>
 
         </div>
 

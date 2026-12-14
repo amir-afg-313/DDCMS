@@ -2240,3 +2240,177 @@ a {
         transition: none;
     }
 }
+
+/* ======================================
+   OUTGOING LETTER EDIT PAGE
+====================================== */
+
+.edit-readonly {
+    background: #f1f5f9 !important;
+    color: #64748b !important;
+    border-color: #e2e8f0 !important;
+    cursor: not-allowed;
+    font-weight: 700;
+}
+
+.edit-existing-file {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.edit-existing-file img {
+    width: 85px;
+    height: 110px;
+    object-fit: contain;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+}
+
+.edit-pdf-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 65px;
+    height: 80px;
+    flex-shrink: 0;
+
+    background: #fee2e2;
+    color: #dc2626;
+    border-radius: 10px;
+
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.edit-file-info {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex: 1;
+    min-width: 0;
+}
+
+.edit-file-info strong {
+    font-size: 13px;
+    color: #334155;
+    overflow-wrap: anywhere;
+}
+
+.edit-file-info small {
+    font-size: 12px;
+    color: #15803d;
+}
+
+.edit-file-info a {
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.edit-file-info a:hover {
+    text-decoration: underline;
+}
+
+
+/* Existing organization */
+
+.recipient-card[data-existing="1"]
+.remove-recipient {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+
+/* Form Actions */
+
+.edit-form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+
+    padding: 22px;
+    margin-top: 25px;
+
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.edit-save-btn,
+.edit-cancel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 13px 25px;
+
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.edit-save-btn {
+    background: #15803d;
+    border: 1px solid #15803d;
+    color: #ffffff;
+}
+
+.edit-save-btn:hover {
+    background: #166534;
+    box-shadow: 0 4px 12px #15803d25;
+}
+
+.edit-cancel-btn {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+}
+
+.edit-cancel-btn:hover {
+    background: #e2e8f0;
+}
+
+.edit-save-btn:focus-visible,
+.edit-cancel-btn:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+
+    .edit-form-actions {
+        padding: 15px;
+    }
+
+    .edit-save-btn,
+    .edit-cancel-btn {
+        width: 100%;
+    }
+
+    .edit-existing-file {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .edit-existing-file img {
+        width: 65px;
+        height: 85px;
+    }
+}
