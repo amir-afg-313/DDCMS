@@ -247,6 +247,7 @@ function outgoingPageUrl(int $page): string
 require_once BASE_PATH . '/includes/header.php';
 
 ?>
+
 <div class="outgoing-page" dir="rtl">
     <?php if ($success !== ''): ?>
 
@@ -293,6 +294,69 @@ require_once BASE_PATH . '/includes/header.php';
         </a>
 
     </div>
+    <?php
+
+$printFilters = [
+    'mode' => 'filtered',
+    'search' => $search,
+    'organization' => $organization,
+    'urgency' => $urgency,
+    'confidentiality' => $confidentiality,
+    'from_date' => $fromDate,
+    'to_date' => $toDate
+];
+
+$filteredPrintUrl = 'print.php?' .
+    http_build_query($printFilters);
+
+?>
+
+<div class="outgoing-print-toolbar">
+
+    <div class="print-toolbar-label">
+
+        <strong>د مکتوبونو چاپ</strong>
+
+        <small id="selectedPrintCount">
+
+            0 مکتوبونه انتخاب شوي
+
+        </small>
+
+    </div>
+
+    <div class="outgoing-print-actions">
+
+        <a href="print.php?mode=all"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="report-print-btn print-all-btn">
+
+            ټول مکتوبونه چاپول
+
+        </a>
+
+        <a href="<?= outgoingEscape($filteredPrintUrl) ?>"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="report-print-btn print-filtered-btn">
+
+            د لټون پایلې چاپول
+
+        </a>
+
+        <button type="button"
+                id="printSelectedBtn"
+                class="report-print-btn print-selected-btn"
+                disabled>
+
+            انتخاب شوي چاپول
+
+        </button>
+
+    </div>
+
+</div>
 <div class="archive-navigation">
 
     <a href="index.php"
@@ -585,6 +649,12 @@ require_once BASE_PATH . '/includes/header.php';
                 <thead>
 
                     <tr>
+                        <th class="print-checkbox-cell">
+    <input type="checkbox"
+           id="selectAllLetters"
+           class="print-checkbox"
+           aria-label="ټول مکتوبونه انتخاب کړئ">
+</th>
 
                         <th>شمېره</th>
 
@@ -616,7 +686,7 @@ require_once BASE_PATH . '/includes/header.php';
 
                         <tr>
 
-                            <td colspan="10">
+                            <td colspan="11">
 
                                 <div class="outgoing-empty">
 
@@ -647,7 +717,12 @@ require_once BASE_PATH . '/includes/header.php';
                         <?php foreach ($letters as $index => $letter): ?>
 
                             <tr>
-
+       <td class="print-checkbox-cell">
+    <input type="checkbox"
+           class="letter-print-checkbox print-checkbox"
+           value="<?= (int) $letter['id'] ?>"
+           aria-label="مکتوب انتخاب کړئ">
+</td>
                                 <td>
                                     <?= $offset + $index + 1 ?>
                                 </td>
@@ -794,13 +869,14 @@ require_once BASE_PATH . '/includes/header.php';
 
                                         </a>
 
-                                        <a href="print.php?id=<?= (int) $letter['id'] ?>"
-                                           class="outgoing-action action-print"
-                                           title="چاپ">
+                                        <a href="print.php?mode=single&id=<?= (int) $letter['id'] ?>"
+   target="_blank"
+   rel="noopener noreferrer"
+   class="outgoing-action action-print">
 
-                                            چاپ
+    چاپ
 
-                                        </a>
+</a>
                                         <form method="POST"
       action="archive.php"
       class="archive-action-form"
@@ -912,7 +988,10 @@ require_once BASE_PATH . '/includes/header.php';
     </div>
 
 </div>
-
+<script
+    src="<?= BASE_URL ?>/assets/js/outgoing-print.js?v=2"
+    defer>
+</script>
 <?php
 
 require_once BASE_PATH . '/includes/footer.php';

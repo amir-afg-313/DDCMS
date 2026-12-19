@@ -333,7 +333,11 @@ require_once BASE_PATH . '/includes/header.php';
                 <thead>
 
                     <tr>
-
+<th class="print-checkbox-cell">
+    <input type="checkbox"
+           id="selectAllLetters"
+           class="print-checkbox">
+</th>
                         <th>شمېره</th>
                         <th>ثبت ګڼه</th>
                         <th>صادرې ګڼه</th>
@@ -380,6 +384,13 @@ require_once BASE_PATH . '/includes/header.php';
                     <?php foreach ($letters as $index => $letter): ?>
 
                         <tr>
+                           <td class="print-checkbox-cell">
+
+    <input type="checkbox"
+           class="letter-print-checkbox print-checkbox"
+           value="<?= (int) $letter['id'] ?>">
+
+</td>
 
                             <td>
 

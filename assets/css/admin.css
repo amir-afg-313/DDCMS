@@ -2809,3 +2809,136 @@ a {
         animation: none;
     }
 }
+
+/* ======================================
+   OUTGOING PRINT TOOLBAR
+====================================== */
+
+.outgoing-print-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 20px;
+    margin-bottom: 24px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.print-toolbar-label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.print-toolbar-label strong {
+    font-size: 15px;
+    color: #1e293b;
+}
+
+.print-toolbar-label small {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.outgoing-print-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.report-print-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 17px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.print-all-btn {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.print-all-btn:hover {
+    background: #1d4ed8;
+}
+
+.print-filtered-btn {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+}
+
+.print-filtered-btn:hover {
+    background: #dbeafe;
+}
+
+.print-selected-btn {
+    background: #15803d;
+    color: #ffffff;
+}
+
+.print-selected-btn:hover {
+    background: #166534;
+}
+
+.print-selected-btn:disabled {
+    background: #e2e8f0;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+
+/* Table Checkboxes */
+
+.print-checkbox-cell {
+    width: 45px;
+    text-align: center !important;
+}
+
+.print-checkbox {
+    width: 17px;
+    height: 17px;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+.outgoing-table tbody tr.print-selected-row {
+    background: #eff6ff !important;
+}
+
+.report-print-btn:focus-visible,
+.print-checkbox:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+
+/* Responsive */
+
+@media (max-width: 700px) {
+
+    .outgoing-print-toolbar {
+        padding: 15px;
+    }
+
+    .outgoing-print-actions {
+        width: 100%;
+    }
+
+    .report-print-btn {
+        flex: 1;
+        min-width: 140px;
+    }
+}
