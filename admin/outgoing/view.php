@@ -57,7 +57,6 @@ $stmt = $pdo->prepare("
         ON u.id = ol.created_by
 
     WHERE ol.id = ?
-    AND ol.deleted_at IS NULL
 
     LIMIT 1
 ");
@@ -72,7 +71,7 @@ if (!$letter) {
 
     exit('مکتوب پیدا نه شو.');
 }
-
+$isArchived = $letter['deleted_at'] !== null;
 // Get all recipients
 
 $stmt = $pdo->prepare("
@@ -160,11 +159,35 @@ require_once BASE_PATH . '/includes/header.php';
 
 ?>
 <div class="document-view-page" dir="rtl">
+
 <?php if ($success !== ''): ?>
 
     <div class="document-alert alert-success">
 
         <?= viewEscape($success) ?>
+
+    </div>
+
+<?php endif; ?>
+<?php if ($isArchived): ?>
+
+    <div class="archive-view-notice">
+
+        <strong>دا مکتوب ارشیف شوی دی.</strong>
+
+        <p>
+
+            د ارشیف نېټه:
+
+            <?= viewEscape($letter['deleted_at']) ?>
+
+        </p>
+
+        <span>
+
+            د اصلاح لپاره لومړی مکتوب بېرته فعال کړئ.
+
+        </span>
 
     </div>
 
@@ -197,18 +220,25 @@ require_once BASE_PATH . '/includes/header.php';
 
         <div class="dv-header-actions">
 
-            <a href="index.php"
-               class="dv-btn dv-btn-light">
+          <a href="<?= $isArchived
+    ? 'archived.php'
+    : 'index.php' ?>"
 
-                ← بېرته لېست ته
+   class="dv-btn dv-btn-light">
 
-            </a>
-            <a href="edit.php?id=<?= (int) $id ?>"
-   class="dv-btn dv-btn-view">
-
-    مکتوب اصلاح کړئ
+    بېرته لېست ته
 
 </a>
+            <?php if (!$isArchived): ?>
+
+    <a href="edit.php?id=<?= (int) $id ?>"
+       class="dv-btn dv-btn-view">
+
+        مکتوب اصلاح کړئ
+
+    </a>
+
+<?php endif; ?>
 
         </div>
 

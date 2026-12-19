@@ -2414,3 +2414,398 @@ a {
         height: 85px;
     }
 }
+
+/* ======================================
+   ARCHIVE AND RESTORE MODULE
+====================================== */
+
+.archive-navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px;
+    margin-bottom: 24px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.archive-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    color: #64748b;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.archive-nav-link:hover {
+    background: #f1f5f9;
+}
+
+.archive-nav-link.active {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.archive-nav-link span {
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 11px;
+}
+
+.archive-nav-link.active span {
+    background: #ffffff30;
+    color: #ffffff;
+}
+
+
+/* Archive Summary */
+
+.archive-banner {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 28px;
+    margin-bottom: 25px;
+    border: 1px solid #fed7aa;
+    border-radius: 15px;
+    background: linear-gradient(
+        135deg,
+        #fff7ed,
+        #ffffff
+    );
+}
+
+.archive-banner-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+    background: #ffedd5;
+    border-radius: 18px;
+    font-size: 36px;
+}
+
+.archive-banner-content span {
+    color: #92400e;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.archive-banner-content h2 {
+    font-size: 36px;
+    color: #9a3412;
+    margin: 10px 0;
+}
+
+.archive-banner-content p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+}
+
+
+/* Archive Search */
+
+.archive-search-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 24px;
+}
+
+.archive-search-form input {
+    flex: 1;
+    min-width: 180px;
+    height: 44px;
+    padding: 12px 15px;
+    background: #f8fafc;
+    border: 1px solid #dbe2ea;
+    border-radius: 8px;
+    font-family: inherit;
+    outline: none;
+}
+
+.archive-search-form input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #2563eb15;
+}
+
+
+/* Row Buttons */
+
+.archive-action-form {
+    display: inline-flex;
+    margin: 0;
+    padding: 0;
+}
+
+.archive-row-btn,
+.restore-row-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 11px;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.archive-row-btn {
+    background: #fff7ed;
+    color: #b45309;
+}
+
+.archive-row-btn:hover {
+    background: #b45309;
+    color: #ffffff;
+}
+
+.restore-row-btn {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.restore-row-btn:hover {
+    background: #15803d;
+    color: #ffffff;
+}
+
+
+/* Archived Document Notice */
+
+.archive-view-notice {
+    padding: 20px;
+    margin-bottom: 25px;
+    border: 1px solid #fed7aa;
+    border-right: 4px solid #d97706;
+    border-radius: 10px;
+    background: #fff7ed;
+    color: #92400e;
+    line-height: 2;
+}
+
+.archive-view-notice p {
+    margin: 7px 0;
+    font-size: 13px;
+}
+
+.archive-view-notice span {
+    font-size: 12px;
+}
+
+
+/* Confirmation Dialog */
+
+.archive-dialog {
+    width: min(440px, calc(100% - 32px));
+    max-height: 90vh;
+    padding: 0;
+    margin: auto;
+    border: none;
+    border-radius: 18px;
+    background: #ffffff;
+    color: #1e293b;
+    font-family: inherit;
+    box-shadow: 0 25px 80px #00000030;
+    overflow-y: auto;
+}
+
+.archive-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.60);
+    backdrop-filter: blur(4px);
+}
+
+.archive-dialog[open] {
+    animation: archiveModalEnter 0.2s ease;
+}
+
+.archive-modal {
+    padding: 30px;
+    text-align: center;
+}
+
+.archive-modal-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 20px;
+    background: #fff7ed;
+    color: #d97706;
+    border-radius: 50%;
+    font-size: 35px;
+}
+
+.archive-modal h2 {
+    margin: 0 0 15px;
+    font-size: 21px;
+}
+
+.archive-modal p {
+    font-size: 14px;
+    color: #64748b;
+    line-height: 1.9;
+}
+
+.archive-modal-document {
+    padding: 16px;
+    margin: 20px 0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.archive-modal small {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.archive-modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.archive-modal-actions button {
+    flex: 1;
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.archive-cancel-button {
+    background: #f8fafc;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+}
+
+.archive-cancel-button:hover {
+    background: #e2e8f0;
+}
+
+.archive-confirm-button {
+    background: #b45309;
+    color: #ffffff;
+    border: 1px solid transparent;
+}
+
+.archive-confirm-button:hover {
+    background: #92400e;
+}
+
+.archive-confirm-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+
+/* Restore Mode */
+
+.restore-mode .archive-modal-icon {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.restore-mode .archive-confirm-button {
+    background: #15803d;
+}
+
+.restore-mode .archive-confirm-button:hover {
+    background: #166534;
+}
+
+
+/* Accessibility */
+
+.archive-dialog button:focus-visible,
+.archive-nav-link:focus-visible,
+.archive-row-btn:focus-visible,
+.restore-row-btn:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+
+/* Animation */
+
+@keyframes archiveModalEnter {
+
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* Responsive */
+
+@media (max-width: 600px) {
+
+    .archive-nav-link {
+        flex: 1;
+        justify-content: center;
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .archive-banner {
+        padding: 18px;
+        gap: 15px;
+    }
+
+    .archive-banner-icon {
+        width: 55px;
+        height: 55px;
+        font-size: 25px;
+    }
+
+    .archive-search-form {
+        padding: 16px;
+    }
+
+    .archive-search-form input {
+        flex-basis: 100%;
+    }
+
+    .archive-modal {
+        padding: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .archive-dialog[open] {
+        animation: none;
+    }
+}

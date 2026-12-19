@@ -35,8 +35,8 @@ $stmt = $pdo->prepare("
     INNER JOIN outgoing_letters ol
         ON ol.id = da.outgoing_id
 
+    
     WHERE da.id = ?
-    AND ol.deleted_at IS NULL
 
     LIMIT 1
 ");

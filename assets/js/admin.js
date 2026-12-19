@@ -593,3 +593,141 @@ container.addEventListener("invalid", function (event) {
 }, true);
 
 });
+
+/* =====================================
+   ARCHIVE AND RESTORE CONFIRMATION
+===================================== */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const dialog = document.getElementById(
+        "archiveConfirmDialog"
+    );
+
+    if (!dialog) return;
+
+    const title = document.getElementById(
+        "archiveDialogTitle"
+    );
+
+    const message = document.getElementById(
+        "archiveDialogMessage"
+    );
+
+    const documentName = document.getElementById(
+        "archiveDialogDocument"
+    );
+
+    const note = document.getElementById(
+        "archiveDialogNote"
+    );
+
+    const icon = document.getElementById(
+        "archiveModalIcon"
+    );
+
+    const confirmButton = document.getElementById(
+        "archiveConfirmButton"
+    );
+
+    const cancelButton = document.getElementById(
+        "archiveCancelButton"
+    );
+
+    let selectedForm = null;
+
+    document.addEventListener("submit", event => {
+
+        const form = event.target;
+
+        if (!form.matches(
+            ".archive-action-form"
+        )) return;
+
+        event.preventDefault();
+
+        const isRestore =
+            form.dataset.confirmAction === "restore";
+
+        const subject =
+            form.dataset.document || "";
+
+        // Fallback for older browsers
+
+        if (typeof dialog.showModal !== "function") {
+
+            if (window.confirm(
+                isRestore
+                    ? "مکتوب بېرته فعال کړئ؟"
+                    : "مکتوب ارشیف کړئ؟"
+            )) {
+
+                HTMLFormElement.prototype.submit.call(form);
+            }
+
+            return;
+        }
+
+        selectedForm = form;
+
+        title.textContent = isRestore
+            ? "مکتوب بېرته راګرځول"
+            : "مکتوب ارشیف کول";
+
+        message.textContent = isRestore
+            ? "ایا غواړئ دغه مکتوب بېرته فعال کړئ؟"
+            : "ایا ډاډه یاست چې دغه مکتوب ارشیف کړئ؟";
+
+        documentName.textContent = subject;
+
+        note.textContent = isRestore
+            ? "مکتوب به بېرته په فعال لېست کې ښکاره شي."
+            : "معلومات او اړوند فایلونه به حذف نه شي.";
+
+        icon.textContent = isRestore
+            ? "↶"
+            : "📁";
+
+        confirmButton.textContent = isRestore
+            ? "بېرته راګرځول"
+            : "ارشیف کول";
+
+        dialog.classList.toggle(
+            "restore-mode",
+            isRestore
+        );
+
+        confirmButton.disabled = false;
+
+        dialog.showModal();
+
+    });
+
+    cancelButton.addEventListener("click", () => {
+
+        dialog.close();
+
+    });
+
+    dialog.addEventListener("close", () => {
+
+        selectedForm = null;
+
+    });
+
+    confirmButton.addEventListener("click", () => {
+
+        if (!selectedForm) return;
+
+        confirmButton.disabled = true;
+
+        confirmButton.textContent =
+            "مهرباني وکړئ انتظار وکړئ...";
+
+        HTMLFormElement.prototype.submit.call(
+            selectedForm
+        );
+
+    });
+
+});

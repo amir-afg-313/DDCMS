@@ -5,6 +5,13 @@ require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/functions.php';
 
 requireLogin();
+$success = $_SESSION['success'] ?? '';
+$error = $_SESSION['error'] ?? '';
+
+unset(
+    $_SESSION['success'],
+    $_SESSION['error']
+);
 
 $page_title = "د صادره مکتوبونو مدیریت";
 
@@ -241,6 +248,26 @@ require_once BASE_PATH . '/includes/header.php';
 
 ?>
 <div class="outgoing-page" dir="rtl">
+    <?php if ($success !== ''): ?>
+
+    <div class="document-alert alert-success">
+
+        <?= outgoingEscape($success) ?>
+
+    </div>
+
+<?php endif; ?>
+
+
+<?php if ($error !== ''): ?>
+
+    <div class="document-alert alert-error">
+
+        <?= outgoingEscape($error) ?>
+
+    </div>
+
+<?php endif; ?>
 
     <!-- Page Heading -->
 
@@ -266,7 +293,31 @@ require_once BASE_PATH . '/includes/header.php';
         </a>
 
     </div>
+<div class="archive-navigation">
 
+    <a href="index.php"
+       class="archive-nav-link active">
+
+        فعال مکتوبونه
+
+        <span>
+            <?= (int) $stats['total'] ?>
+        </span>
+
+    </a>
+
+    <a href="archived.php"
+       class="archive-nav-link">
+
+        ارشیف شوي مکتوبونه
+
+        <span>
+            <?= (int) $stats['archived'] ?>
+        </span>
+
+    </a>
+
+</div>
 
     <!-- Statistics Cards -->
 
@@ -750,6 +801,30 @@ require_once BASE_PATH . '/includes/header.php';
                                             چاپ
 
                                         </a>
+                                        <form method="POST"
+      action="archive.php"
+      class="archive-action-form"
+      data-confirm-action="archive"
+      data-document="<?= outgoingEscape(
+          $letter['subject']
+      ) ?>">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="<?= outgoingEscape(csrfToken()) ?>">
+
+    <input type="hidden"
+           name="id"
+           value="<?= (int) $letter['id'] ?>">
+
+    <button type="submit"
+            class="archive-row-btn">
+
+        ارشیف
+
+    </button>
+
+</form>
 
                                     </div>
 

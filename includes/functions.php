@@ -604,3 +604,120 @@ function removeReplacedOutgoingFiles(
         }
     }
 }
+
+function changeOutgoingArchiveStatus(
+    PDO $pdo,
+    int $documentId,
+    int $adminId,
+    bool $archive
+): bool {
+
+    try {
+
+        $pdo->beginTransaction();
+
+        // Lock document
+
+        $stmt = $pdo->prepare("
+            SELECT id, register_no, deleted_at
+            FROM outgoing_letters
+            WHERE id = ?
+            FOR UPDATE
+        ");
+
+        $stmt->execute([$documentId]);
+
+        $letter = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$letter) {
+
+            $pdo->rollBack();
+
+            return false;
+        }
+
+        // Prevent repeated operations
+
+        $isArchived = $letter['deleted_at'] !== null;
+
+        if ($isArchived === $archive) {
+
+            $pdo->rollBack();
+
+            return false;
+        }
+
+        if ($archive) {
+
+            $stmt = $pdo->prepare("
+                UPDATE outgoing_letters
+                SET
+                    deleted_at = NOW(),
+                    deleted_by = ?
+                WHERE id = ?
+                AND deleted_at IS NULL
+            ");
+
+            $stmt->execute([
+                $adminId,
+                $documentId
+            ]);
+
+        } else {
+
+            $stmt = $pdo->prepare("
+                UPDATE outgoing_letters
+                SET
+                    deleted_at = NULL,
+                    deleted_by = NULL
+                WHERE id = ?
+                AND deleted_at IS NOT NULL
+            ");
+
+            $stmt->execute([$documentId]);
+        }
+
+        // Audit log
+
+        $action = $archive
+            ? 'archive'
+            : 'restore';
+
+        $stmt = $pdo->prepare("
+            INSERT INTO audit_logs (
+                user_id,
+                action,
+                module,
+                record_id,
+                description,
+                ip_address
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+        ");
+
+        $stmt->execute([
+            $adminId,
+            $action,
+            'outgoing',
+            $documentId,
+            'Outgoing letter ' . $action
+                . ': ' . $letter['register_no'],
+            $_SERVER['REMOTE_ADDR'] ?? null
+        ]);
+
+        $pdo->commit();
+
+        return true;
+
+    } catch (Throwable $e) {
+
+        if ($pdo->inTransaction()) {
+
+            $pdo->rollBack();
+        }
+
+        error_log($e->getMessage());
+
+        return false;
+    }
+}
