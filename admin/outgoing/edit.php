@@ -47,7 +47,10 @@ $organizations = $pdo->query("
     SELECT id, organization_name
     FROM organizations
     WHERE is_active = 1
-    ORDER BY organization_name
+    AND correspondence_direction IN (
+        'outgoing', 'both'
+    )
+    ORDER BY organization_name ASC
 ")->fetchAll(PDO::FETCH_ASSOC);
 
 // Load recipients

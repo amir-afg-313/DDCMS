@@ -26,10 +26,13 @@
 
 </a>
 
-        <a href="#" class="nav-link">
-            <span>📥</span>
-            <span>وارده مکتوبونه</span>
-        </a>
+      <a class="nav-link" href="<?= BASE_URL ?>/admin/incoming/create.php">
+
+    <i class="fas fa-envelope-open"></i>
+
+    <span>وارده مکتوبونه</span>
+
+</a>
 
         <a href="#" class="nav-link">
             <span>📜</span>
