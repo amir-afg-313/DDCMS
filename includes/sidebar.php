@@ -17,20 +17,20 @@
     <span>▦</span>
     <span>ډشبورډ</span>
 </a>
-
-        <span class="nav-title">د اسنادو مدیریت</span>
-
-       <a class="nav-link" href="<?= BASE_URL ?>/admin/outgoing/index.php">
-
-    صادره مکتوبونه
-
-</a>
-
-      <a class="nav-link" href="<?= BASE_URL ?>/admin/incoming/create.php">
+ 
+<a class="nav-link" href="<?= BASE_URL ?>/admin/outgoing/index.php">
 
     <i class="fas fa-envelope-open"></i>
 
-    <span>وارده مکتوبونه</span>
+    <span class="nav-title">صادره  مکتوبونه</span>
+
+</a>
+
+<a class="nav-link" href="<?= BASE_URL ?>/admin/incoming/index.php">
+
+    <i class="fas fa-envelope-open"></i>
+
+    <span class="nav-title">وارده مکتوبونه</span>
 
 </a>
 

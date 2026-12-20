@@ -388,11 +388,13 @@ if (!$stmt->fetchColumn()) {
                 'وارده مکتوب په بریالیتوب ثبت شو. د ثبت ګڼه: '
                 . $registerNo;
 
-            header(
-                'Location: ' .
-                BASE_URL .
-                '/admin/incoming/create.php'
-            );
+           header(
+    'Location: ' .
+    BASE_URL .
+    '/admin/incoming/index.php'
+);
+
+exit;
 
             exit;
 
@@ -432,10 +434,12 @@ require_once __DIR__ . '/../../includes/header.php';
             <p>د نوي وارده مکتوب معلومات ثبت کړئ.</p>
         </div>
 
-        <a href="<?= BASE_URL ?>/admin/dashboard.php"
-           class="incoming-back-btn">
-            بېرته ډشبورډ ته
-        </a>
+       <a href="index.php"
+   class="incoming-back-btn">
+
+    د مکتوبونو لېست ته ستنېدل
+
+</a>
 
     </div>
 
@@ -862,12 +866,12 @@ require_once __DIR__ . '/../../includes/header.php';
 
             </button>
 
-            <a href="<?= BASE_URL ?>/admin/dashboard.php"
-               class="incoming-cancel-btn">
+          <a href="index.php"
+   class="incoming-cancel-btn">
 
-                لغوه کول
+    لغوه کول
 
-            </a>
+</a>
 
         </div>
 
