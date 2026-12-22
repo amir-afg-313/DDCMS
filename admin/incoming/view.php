@@ -223,6 +223,21 @@ require_once __DIR__ . '/../../includes/header.php';
             <!-- #region 
              
             -->
+        <?php if (!$isArchived): ?>
+
+    <a
+        href="print.php?mode=single&amp;id=<?= (int) $letter['id'] ?>"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="iv-btn incoming-single-print-btn">
+
+        <i class="fas fa-print"></i>
+
+        مکتوب چاپول
+
+    </a>
+
+<?php endif; ?>
      
             <?php if (!$isArchived): ?>
 

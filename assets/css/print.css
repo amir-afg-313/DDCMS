@@ -453,3 +453,100 @@ body {
     opacity: 0.6;
     cursor: wait;
 }
+/* ========================================
+   INCOMING REPORT
+======================================== */
+
+.incoming-print-paper {
+    direction: rtl !important;
+}
+
+.incoming-print-paper .report-table {
+    direction: rtl !important;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.incoming-print-paper .report-table th,
+.incoming-print-paper .report-table td {
+    border: 1px solid #000000;
+    padding: 9px 6px;
+    vertical-align: middle;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.incoming-print-paper .report-subject,
+.incoming-print-paper .report-organization {
+    text-align: right;
+    line-height: 1.8;
+}
+
+.incoming-print-paper .report-date {
+    direction: ltr;
+    white-space: nowrap;
+    font-size: 11px;
+}
+
+.incoming-print-paper .report-table thead {
+    display: table-header-group;
+}
+
+.incoming-print-paper .report-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+
+/* Print toolbar buttons */
+
+.print-toolbar .print-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 20px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.print-toolbar .print-action-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* PDF export */
+
+.incoming-print-paper.pdf-export-mode {
+    width: 273mm !important;
+    min-height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    direction: rtl !important;
+}
+
+
+@media print {
+
+    .print-toolbar {
+        display: none !important;
+    }
+
+    .incoming-print-paper {
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+    }
+
+}

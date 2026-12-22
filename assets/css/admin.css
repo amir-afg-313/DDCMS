@@ -4679,3 +4679,183 @@ a {
         font-size: 12px;
     }
 }
+
+/* ========================================
+   INCOMING PRINT MODULE
+======================================== */
+
+.incoming-print-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+
+/* Toolbar label */
+
+.incoming-print-label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.incoming-print-label strong {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #1e293b;
+}
+
+.incoming-print-label small {
+    font-size: 12px;
+    color: #64748b;
+}
+
+
+/* Toolbar actions */
+
+.incoming-print-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+
+/* Print buttons */
+
+.incoming-print-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 15px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    visibility: visible;
+}
+
+
+/* Print all */
+
+.incoming-print-btn.print-all-btn {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.incoming-print-btn.print-all-btn:hover {
+    background: #1d4ed8;
+}
+
+
+/* Print filtered */
+
+.incoming-print-btn.print-filtered-btn {
+    background: #eff6ff;
+    color: #2563eb;
+    border-color: #bfdbfe;
+}
+
+.incoming-print-btn.print-filtered-btn:hover {
+    background: #dbeafe;
+}
+
+
+/* Print selected */
+
+.incoming-print-btn.print-selected-btn {
+    background: #16a34a;
+    color: #ffffff;
+}
+
+.incoming-print-btn.print-selected-btn:hover {
+    background: #15803d;
+}
+
+.incoming-print-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* Checkbox column */
+
+.incoming-checkbox-cell {
+    width: 45px;
+    min-width: 45px;
+    text-align: center !important;
+}
+
+.incoming-print-checkbox {
+    width: 17px !important;
+    height: 17px !important;
+    accent-color: #2563eb;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+
+/* Selected table row */
+
+.incoming-table
+tr.incoming-selected-row > td {
+    background: #eff6ff !important;
+}
+
+
+/* Individual print button */
+
+.incoming-single-print-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #f1f5f9;
+    color: #475569;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.incoming-single-print-btn:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+
+    .incoming-print-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .incoming-print-actions {
+        width: 100%;
+    }
+
+    .incoming-print-actions > * {
+        flex: 1;
+    }
+
+}

@@ -143,6 +143,8 @@ buildIncomingMasterSearch(
     $conditions,
     $params
 );
+
+
 // Combine conditions
 
 $where = implode(' AND ', $conditions);
@@ -254,7 +256,30 @@ $lastRecord = min(
     $totalRecords
 );
 
+$printFilters = [
 
+    'mode' => 'filtered',
+
+    'search' => $search,
+
+    'organization' => $organization,
+
+    'urgency' => $urgency,
+
+    'confidentiality' => $confidentiality,
+
+    'from_date' => $fromDate,
+
+    'to_date' => $toDate
+
+];
+
+
+$filteredPrintUrl =
+
+    'print.php?' .
+
+    http_build_query($printFilters);
 require_once __DIR__ . '/../../includes/header.php';
 
 ?>
@@ -510,7 +535,82 @@ require_once __DIR__ . '/../../includes/header.php';
     <?php endif; ?>
 
 </div>
+<!-- INCOMING PRINT TOOLBAR -->
 
+<div class="incoming-print-toolbar">
+
+    <div class="incoming-print-label">
+
+        <strong>
+
+            <i class="fas fa-print"></i>
+
+            د مکتوبونو چاپ
+
+        </strong>
+
+
+        <small id="selectedIncomingCount">
+
+            0 مکتوبونه انتخاب شوي
+
+        </small>
+
+    </div>
+
+
+    <div class="incoming-print-actions">
+
+
+        <!-- Print all -->
+
+        <a
+            href="print.php?mode=all"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="incoming-print-btn print-all-btn">
+
+            <i class="fas fa-print"></i>
+
+            ټول مکتوبونه چاپول
+
+        </a>
+
+
+        <!-- Print search results -->
+
+        <a
+            href="<?= incomingEscape(
+                $filteredPrintUrl
+            ) ?>"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="incoming-print-btn print-filtered-btn">
+
+            <i class="fas fa-search"></i>
+
+            د لټون پایلې چاپول
+
+        </a>
+
+
+        <!-- Print selected -->
+
+        <button
+            type="button"
+            id="printSelectedIncoming"
+            class="incoming-print-btn print-selected-btn"
+            disabled>
+
+            <i class="fas fa-check-square"></i>
+
+            انتخاب شوي چاپول
+
+        </button>
+
+    </div>
+
+</div>
     <!-- Incoming letters table -->
 
     <section class="incoming-table-card">
@@ -537,7 +637,15 @@ require_once __DIR__ . '/../../includes/header.php';
                 <thead>
 
                     <tr>
+<th class="incoming-checkbox-cell">
 
+    <input
+        type="checkbox"
+        id="selectAllIncoming"
+        class="incoming-print-checkbox"
+        aria-label="ټول مکتوبونه انتخاب کړئ">
+
+</th>
                         <th>شمېره</th>
 
                         <th>د ثبت ګڼه</th>
@@ -575,7 +683,7 @@ require_once __DIR__ . '/../../includes/header.php';
 
                         <tr>
 
-                            <td colspan="13">
+                            <td colspan="14">
 
                                 <div class="incoming-empty">
 
@@ -606,7 +714,15 @@ require_once __DIR__ . '/../../includes/header.php';
                         <?php foreach ($letters as $index => $letter): ?>
 
                             <tr>
+<td class="incoming-checkbox-cell">
 
+    <input
+        type="checkbox"
+        class="incoming-letter-checkbox incoming-print-checkbox"
+        value="<?= (int) $letter['id'] ?>"
+        aria-label="مکتوب انتخاب کړئ">
+
+</td>
                                 <td>
 
                                     <?= $offset + $index + 1 ?>
@@ -769,7 +885,18 @@ require_once __DIR__ . '/../../includes/header.php';
 
                                     <div class="incoming-row-actions">
 
-                                        <!-- Enabled after implementing view.php -->
+                                      <a
+    href="print.php?mode=single&amp;id=<?= (int) $letter['id'] ?>"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="incoming-single-print-btn"
+    title="مکتوب چاپول">
+
+    <i class="fas fa-print"></i>
+
+    چاپ
+
+</a>
 
                                         <a href="view.php?id=<?= (int) $letter['id'] ?>"
    class="incoming-view-btn"
@@ -922,7 +1049,10 @@ require_once __DIR__ . '/../../includes/header.php';
     </section>
 
 </div>
-
+<script
+    src="<?= BASE_URL ?>/assets/js/incoming-print.js?v=1"
+    defer>
+</script>
 <?php
 
 require_once __DIR__ . '/../../includes/footer.php';
