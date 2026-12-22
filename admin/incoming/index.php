@@ -892,28 +892,27 @@ require_once __DIR__ . '/../../includes/header.php';
 
                                         <!-- Enabled after implementing view.php -->
 
-                                        <button type="button"
-                                                class="incoming-view-btn"
-                                                disabled>
+                                        <a href="view.php?id=<?= (int) $letter['id'] ?>"
+   class="incoming-view-btn"
+   title="د مکتوب بشپړ معلومات">
 
-                                            <i class="fas fa-eye"></i>
+    <i class="fas fa-eye"></i>
 
-                                            کتل
+    کتل
 
-                                        </button>
-
+</a>
 
                                         <!-- Enabled after implementing edit.php -->
 
-                                        <button type="button"
-                                                class="incoming-edit-btn"
-                                                disabled>
+                                      <a href="edit.php?id=<?= (int) $letter['id'] ?>"
+   class="incoming-edit-btn"
+   title="د مکتوب سمون">
 
-                                            <i class="fas fa-edit"></i>
+    <i class="fas fa-edit"></i>
 
-                                            سمون
+    سمون
 
-                                        </button>
+</a>
 
                                     </div>
 

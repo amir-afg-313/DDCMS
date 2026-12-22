@@ -1086,3 +1086,174 @@ function buildOutgoingMasterSearch(
         ')';
     }
 }
+
+// ========================================
+// UPDATE INCOMING ATTACHMENTS
+// ========================================
+
+function updateIncomingAttachments(
+    PDO $pdo,
+    string $documentId,
+    array $files,
+    array &$savedPaths,
+    array &$oldPaths
+): void {
+
+    if (empty($files)) {
+        return;
+    }
+
+    foreach ($files as $file) {
+
+        $isPdf =
+            $file['mime_type'] === 'application/pdf';
+
+        if ($isPdf) {
+
+            $typeCondition =
+                "mime_type = 'application/pdf'";
+
+        } else {
+
+            $typeCondition =
+                "mime_type IN ('image/jpeg', 'image/png')";
+        }
+
+
+        // Find existing attachments of the same type
+
+        $stmt = $pdo->prepare("
+            SELECT id, file_path
+
+            FROM document_attachments
+
+            WHERE incoming_id = ?
+
+            AND $typeCondition
+
+            FOR UPDATE
+        ");
+
+        $stmt->execute([$documentId]);
+
+        $existingFiles =
+            $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+
+        // Remove old attachment database records
+
+        $deleteStmt = $pdo->prepare("
+            DELETE FROM document_attachments
+
+            WHERE id = ?
+
+            AND incoming_id = ?
+        ");
+
+        foreach ($existingFiles as $existing) {
+
+            $oldPaths[] = $existing['file_path'];
+
+            $deleteStmt->execute([
+                $existing['id'],
+                $documentId
+            ]);
+        }
+
+
+        // Save the new attachment
+
+        saveIncomingAttachments(
+            $pdo,
+            $documentId,
+            [$file],
+            $savedPaths
+        );
+    }
+}
+
+// ========================================
+// CLEAN UP REPLACED INCOMING FILES
+// ========================================
+
+function removeReplacedIncomingFiles(
+    PDO $pdo,
+    array $oldPaths
+): void {
+
+    $storageRoot = realpath(
+        DOCUMENT_STORAGE . '/incoming'
+    );
+
+    if ($storageRoot === false) {
+        return;
+    }
+
+    $allowedRoot =
+        $storageRoot . DIRECTORY_SEPARATOR;
+
+    $stmt = $pdo->prepare("
+        SELECT COUNT(*)
+
+        FROM document_attachments
+
+        WHERE file_path = ?
+    ");
+
+    foreach (array_unique($oldPaths) as $relativePath) {
+
+        try {
+
+            // Ensure no attachment still uses this file
+
+            $stmt->execute([$relativePath]);
+
+            if ((int) $stmt->fetchColumn() > 0) {
+                continue;
+            }
+
+
+            $absolutePath = realpath(
+                DOCUMENT_STORAGE . '/' . $relativePath
+            );
+
+            if ($absolutePath === false) {
+                continue;
+            }
+
+
+            // Verify safe storage location
+
+            if (
+                strncmp(
+                    $absolutePath,
+                    $allowedRoot,
+                    strlen($allowedRoot)
+                ) !== 0
+            ) {
+                continue;
+            }
+
+
+            // Remove old physical file
+
+            if (is_file($absolutePath)) {
+
+                if (!unlink($absolutePath)) {
+
+                    error_log(
+                        'Unable to remove replaced incoming file.'
+                    );
+                }
+            }
+
+        } catch (Throwable $e) {
+
+            error_log(
+                'Incoming attachment cleanup: '
+                . $e->getMessage()
+            );
+        }
+    }
+}
+

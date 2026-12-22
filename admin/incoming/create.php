@@ -767,72 +767,283 @@ require_once __DIR__ . '/../../includes/header.php';
 
         <!-- Attachments -->
 
-        <section class="incoming-card">
+       <section class="incoming-card">
 
-            <h2>د مکتوب اړوند فایلونه</h2>
+    <h2>
 
-            <div class="incoming-grid">
+        <i class="fas fa-paperclip"></i>
 
-                <div class="incoming-field">
+        د مکتوب اړوند فایلونه
 
-                    <label>د مکتوب عکس</label>
+    </h2>
 
-                    <div class="incoming-upload">
 
-                        <input type="file"
-                               name="document_image"
-                               id="incomingImage"
-                               accept="image/jpeg,image/png">
+    <div class="incoming-attachment-notice">
 
-                        <small>JPG, PNG — 10 MB</small>
+        <i class="fas fa-info-circle"></i>
 
-                        <img id="incomingImagePreview"
-                             alt="د مکتوب عکس"
-                             hidden>
+        که نوی فایل انتخاب نه کړئ،
+        پخوانی فایل به وساتل شي.
 
-                        <button type="button"
-                                id="removeIncomingImage"
-                                class="incoming-remove-file"
-                                hidden>
-                            عکس لرې کول
-                        </button>
+    </div>
+
+
+    <div class="incoming-grid">
+
+
+        <!-- IMAGE ATTACHMENT -->
+
+        <div class="incoming-field">
+
+            <label>د مکتوب عکس</label>
+
+
+            <?php if ($existingImage): ?>
+
+                <div class="incoming-existing-file">
+
+                    <div class="existing-file-heading">
+
+                        <i class="fas fa-check-circle"></i>
+
+                        موجود عکس
+
+                    </div>
+
+
+                    <a
+                        href="attachment.php?id=<?= (int) $existingImage['id'] ?>"
+                        target="_blank"
+                        rel="noopener noreferrer">
+
+                        <img
+                            class="incoming-existing-image"
+                            src="attachment.php?id=<?= (int) $existingImage['id'] ?>"
+                            alt="د مکتوب موجود عکس">
+
+                    </a>
+
+
+                    <strong class="existing-file-name">
+
+                        <?= incomingEscape(
+                            $existingImage['file_name']
+                        ) ?>
+
+                    </strong>
+
+
+                    <div class="existing-file-actions">
+
+                        <a
+                            href="attachment.php?id=<?= (int) $existingImage['id'] ?>"
+                            target="_blank"
+                            rel="noopener noreferrer">
+
+                            <i class="fas fa-eye"></i>
+
+                            کتل
+
+                        </a>
+
+                        <a
+                            href="attachment.php?id=<?= (int) $existingImage['id'] ?>&amp;download=1">
+
+                            <i class="fas fa-download"></i>
+
+                            ډاونلوډ
+
+                        </a>
 
                     </div>
 
                 </div>
 
-                <div class="incoming-field">
+            <?php else: ?>
 
-                    <label>د مکتوب PDF فایل</label>
+                <div class="incoming-no-existing-file">
 
-                    <div class="incoming-upload">
+                    <i class="fas fa-image"></i>
 
-                        <input type="file"
-                               name="document_pdf"
-                               id="incomingPdf"
-                               accept="application/pdf">
-
-                        <small>PDF — 50 MB</small>
-
-                        <div id="incomingPdfPreview"
-                             class="incoming-pdf-preview"
-                             hidden>
-                        </div>
-
-                        <button type="button"
-                                id="removeIncomingPdf"
-                                class="incoming-remove-file"
-                                hidden>
-                            فایل لرې کول
-                        </button>
-
-                    </div>
+                    موجود عکس نشته.
 
                 </div>
+
+            <?php endif; ?>
+
+
+            <!-- Upload new image -->
+
+            <div class="incoming-upload">
+
+                <label for="incomingImage">
+
+                    نوی عکس انتخاب کړئ
+
+                </label>
+
+                <input
+                    type="file"
+                    name="document_image"
+                    id="incomingImage"
+                    accept="image/jpeg,image/png">
+
+                <small>
+
+                    JPG / PNG — اعظمي اندازه 10 MB
+
+                </small>
+
+
+                <img
+                    id="incomingImagePreview"
+                    alt="د نوي عکس نمونه"
+                    hidden>
+
+
+                <button
+                    type="button"
+                    id="removeIncomingImage"
+                    class="incoming-remove-file"
+                    hidden>
+
+                    نوی عکس لغوه کول
+
+                </button>
 
             </div>
 
-        </section>
+        </div>
+
+
+        <!-- PDF ATTACHMENT -->
+
+        <div class="incoming-field">
+
+            <label>د مکتوب PDF فایل</label>
+
+
+            <?php if ($existingPdf): ?>
+
+                <div class="incoming-existing-file">
+
+                    <div class="existing-file-heading">
+
+                        <i class="fas fa-check-circle"></i>
+
+                        موجود PDF فایل
+
+                    </div>
+
+
+                    <a
+                        href="attachment.php?id=<?= (int) $existingPdf['id'] ?>"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="incoming-existing-pdf">
+
+                        <i class="fas fa-file-pdf"></i>
+
+                        <strong>PDF</strong>
+
+                    </a>
+
+
+                    <strong class="existing-file-name">
+
+                        <?= incomingEscape(
+                            $existingPdf['file_name']
+                        ) ?>
+
+                    </strong>
+
+
+                    <div class="existing-file-actions">
+
+                        <a
+                            href="attachment.php?id=<?= (int) $existingPdf['id'] ?>"
+                            target="_blank"
+                            rel="noopener noreferrer">
+
+                            <i class="fas fa-eye"></i>
+
+                            کتل
+
+                        </a>
+
+                        <a
+                            href="attachment.php?id=<?= (int) $existingPdf['id'] ?>&amp;download=1">
+
+                            <i class="fas fa-download"></i>
+
+                            ډاونلوډ
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            <?php else: ?>
+
+                <div class="incoming-no-existing-file">
+
+                    <i class="fas fa-file-pdf"></i>
+
+                    موجود PDF فایل نشته.
+
+                </div>
+
+            <?php endif; ?>
+
+
+            <!-- Upload new PDF -->
+
+            <div class="incoming-upload">
+
+                <label for="incomingPdf">
+
+                    نوی PDF فایل انتخاب کړئ
+
+                </label>
+
+                <input
+                    type="file"
+                    name="document_pdf"
+                    id="incomingPdf"
+                    accept="application/pdf">
+
+                <small>
+
+                    PDF — اعظمي اندازه 50 MB
+
+                </small>
+
+
+                <div
+                    id="incomingPdfPreview"
+                    hidden>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    id="removeIncomingPdf"
+                    class="incoming-remove-file"
+                    hidden>
+
+                    نوی PDF لغوه کول
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
 
 
         <!-- Registrar -->
@@ -843,38 +1054,44 @@ require_once __DIR__ . '/../../includes/header.php';
 
             <div class="incoming-field">
 
-                <label>ثبت کوونکی</label>
+    <label>اصلي ثبت کوونکی</label>
 
-                <input type="text"
-                       readonly
-                       value="<?= incomingEscape($adminName) ?>">
+    <input
+        type="text"
+        value="<?= incomingEscape($adminName) ?>"
+        readonly>
 
-            </div>
+</div>
 
         </section>
 
 
         <!-- Form actions -->
 
-        <div class="incoming-form-actions">
+       <div class="incoming-form-actions">
 
-            <button type="submit"
-                    id="incomingSubmit"
-                    class="incoming-submit-btn">
+    <button
+        type="submit"
+        id="incomingSubmit"
+        class="incoming-update-btn">
 
-                مکتوب ثبتول
+        <i class="fas fa-save"></i>
 
-            </button>
+        بدلونونه ثبتول
 
-          <a href="index.php"
-   class="incoming-cancel-btn">
+    </button>
 
-    لغوه کول
 
-</a>
+    <a href="view.php?id=<?= (int) $id ?>"
+       class="incoming-cancel-btn">
 
-        </div>
+        <i class="fas fa-times"></i>
 
+        لغوه کول
+
+    </a>
+
+</div>
     </form>
 
 </div>

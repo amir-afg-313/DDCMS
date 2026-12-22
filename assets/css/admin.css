@@ -3816,3 +3816,686 @@ a {
         font-size: 12px;
     }
 }
+/* ========================================
+   INCOMING LETTER DETAILS
+======================================== */
+
+.incoming-view-page {
+    direction: rtl;
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 20px;
+    color: #1e293b;
+}
+
+.incoming-view-page * {
+    box-sizing: border-box;
+}
+
+
+/* Page header */
+
+.iv-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.iv-page-header h1 {
+    font-size: 24px;
+    margin: 0 0 8px;
+}
+
+.iv-page-header p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+}
+
+.iv-header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+
+/* Information cards */
+
+.iv-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px #00000005;
+}
+
+.iv-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    margin: 0 0 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.iv-section-title i {
+    color: #2563eb;
+}
+
+
+/* Subject card */
+
+.iv-subject-card {
+    border-right: 4px solid #2563eb;
+}
+
+.iv-subject-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.iv-small-label {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.iv-subject-card h2 {
+    font-size: 23px;
+    line-height: 1.9;
+    margin: 12px 0 0;
+    overflow-wrap: anywhere;
+}
+
+
+/* Information grid */
+
+.iv-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.iv-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 17px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 9px;
+    min-width: 0;
+}
+
+.iv-info-label {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.iv-info-value {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+
+/* Status badges */
+
+.iv-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.iv-active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.iv-urgent {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.iv-secret {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.iv-high-secret {
+    background: #f3e8ff;
+    color: #7e22ce;
+}
+
+.iv-archived {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+
+/* Archive notice */
+
+.iv-archive-notice {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 16px;
+    background: #fff7ed;
+    color: #9a3412;
+    border: 1px solid #fed7aa;
+    border-radius: 9px;
+    margin-bottom: 20px;
+}
+
+
+/* Description */
+
+.iv-description {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 20px;
+    font-size: 14px;
+    line-height: 2.2;
+    overflow-wrap: anywhere;
+}
+
+
+/* Attachments */
+
+.iv-attachment-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.iv-attachment-heading .iv-section-title {
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.iv-attachment-total {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.iv-attachment-stats {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.iv-attachment-stats span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f1f5f9;
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: #475569;
+    font-size: 12px;
+}
+
+.iv-attachments-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.iv-attachment-card {
+    min-width: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    overflow: hidden;
+    background: #fff;
+}
+
+
+/* Image preview */
+
+.iv-image-preview {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 270px;
+    padding: 15px;
+    background: #f1f5f9;
+    overflow: hidden;
+}
+
+.iv-image-preview img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transition: transform 0.25s ease;
+}
+
+.iv-image-preview:hover img {
+    transform: scale(1.04);
+}
+
+
+/* PDF preview */
+
+.iv-pdf-preview {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    height: 270px;
+    background: #fef2f2;
+    color: #dc2626;
+    text-decoration: none;
+}
+
+.iv-pdf-preview i {
+    font-size: 65px;
+}
+
+.iv-pdf-preview strong {
+    font-size: 20px;
+}
+
+.iv-pdf-preview span {
+    font-size: 13px;
+    color: #991b1b;
+}
+
+.iv-pdf-preview:hover {
+    background: #fee2e2;
+}
+
+
+/* File information */
+
+.iv-file-information {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px;
+}
+
+.iv-file-name {
+    font-size: 14px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.iv-file-size {
+    font-size: 12px;
+    color: #64748b;
+    direction: ltr;
+    text-align: right;
+}
+
+
+/* Buttons */
+
+.iv-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    visibility: visible;
+    opacity: 1;
+}
+
+.iv-back-btn {
+    background: #f1f5f9;
+    color: #475569;
+    border-color: #cbd5e1;
+}
+
+.iv-back-btn:hover {
+    background: #e2e8f0;
+}
+
+.iv-file-actions {
+    display: flex;
+    gap: 10px;
+    padding: 0 18px 18px;
+}
+
+.iv-file-actions .iv-btn {
+    flex: 1;
+}
+
+.iv-view-btn {
+    background: #eff6ff;
+    color: #2563eb;
+    border-color: #bfdbfe;
+}
+
+.iv-view-btn:hover {
+    background: #dbeafe;
+}
+
+.iv-download-btn {
+    background: #2563eb;
+    color: #fff;
+}
+
+.iv-download-btn:hover {
+    background: #1d4ed8;
+    color: #fff;
+}
+
+
+/* Empty attachments */
+
+.iv-empty-attachments {
+    padding: 45px 20px;
+    text-align: center;
+    background: #f8fafc;
+    border: 2px dashed #e2e8f0;
+    border-radius: 10px;
+    color: #64748b;
+}
+
+.iv-empty-attachments i {
+    font-size: 40px;
+    color: #94a3b8;
+}
+
+
+/* Responsive design */
+
+@media (max-width: 1000px) {
+
+    .iv-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+
+    .incoming-view-page {
+        padding: 10px;
+    }
+
+    .iv-card {
+        padding: 16px;
+    }
+
+    .iv-info-grid,
+    .iv-attachments-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .iv-page-header h1 {
+        font-size: 20px;
+    }
+
+    .iv-subject-card h2 {
+        font-size: 18px;
+    }
+
+    .iv-image-preview,
+    .iv-pdf-preview {
+        height: 220px;
+    }
+}
+/* ========================================
+   INCOMING LETTER EDIT MODULE
+======================================== */
+
+.incoming-edit-notice {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-right: 4px solid #2563eb;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 22px;
+    color: #1e40af;
+}
+
+.incoming-edit-notice > i {
+    font-size: 24px;
+}
+
+.incoming-edit-notice strong {
+    font-size: 15px;
+}
+
+.incoming-edit-notice p {
+    margin: 7px 0 0;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+
+/* Attachment notice */
+
+.incoming-attachment-notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    color: #92400e;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+
+/* Existing attachment card */
+
+.incoming-existing-file {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #ffffff;
+    border: 1px solid #d1fae5;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 15px;
+    min-width: 0;
+}
+
+.existing-file-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #15803d;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* Existing image */
+
+.incoming-existing-image {
+    display: block;
+    width: 100%;
+    height: 230px;
+    object-fit: contain;
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+
+/* Existing PDF */
+
+.incoming-existing-pdf {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 230px;
+    background: #fef2f2;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #dc2626;
+}
+
+.incoming-existing-pdf i {
+    font-size: 65px;
+}
+
+.incoming-existing-pdf strong {
+    font-size: 20px;
+}
+
+
+/* Filename */
+
+.existing-file-name {
+    color: #334155;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+}
+
+
+/* Existing file actions */
+
+.existing-file-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.existing-file-actions a {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex: 1;
+    padding: 10px;
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 7px;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.existing-file-actions a:hover {
+    background: #dbeafe;
+}
+
+
+/* No existing file */
+
+.incoming-no-existing-file {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 180px;
+    padding: 20px;
+    border: 2px dashed #e2e8f0;
+    border-radius: 10px;
+    color: #94a3b8;
+    background: #f8fafc;
+    margin-bottom: 15px;
+}
+
+.incoming-no-existing-file i {
+    font-size: 36px;
+}
+
+
+/* Update button */
+
+.incoming-update-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 170px;
+    padding: 13px 25px;
+    background: #16a34a;
+    color: #ffffff;
+    border: 1px solid #16a34a;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.incoming-update-btn:hover {
+    background: #15803d;
+}
+
+.incoming-update-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* Edit button on document details page */
+
+.iv-edit-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #16a34a;
+    color: #ffffff;
+    border: 1px solid #16a34a;
+    border-radius: 7px;
+    text-decoration: none;
+    padding: 11px 18px;
+}
+
+.iv-edit-btn:hover {
+    background: #15803d;
+    color: #ffffff;
+}
+
+
+/* Responsive */
+
+@media (max-width: 600px) {
+
+    .incoming-existing-image,
+    .incoming-existing-pdf {
+        height: 180px;
+    }
+
+    .incoming-form-actions > * {
+        flex: 1;
+    }
+
+    .incoming-edit-notice {
+        padding: 14px;
+    }
+}

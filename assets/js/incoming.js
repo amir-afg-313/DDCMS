@@ -231,14 +231,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
         submitButton.disabled = true;
 
-        submitButton.textContent = "مکتوب ثبتېږي...";
+       submitButton.textContent =
+    submitButton.dataset.loadingText ||
+    "مکتوب ثبتېږي...";
     });
 
     window.addEventListener("pageshow", () => {
 
-        submitButton.disabled = false;
+       
 
-        submitButton.textContent = "مکتوب ثبتول";
+       const originalButtonContent = submitButton.innerHTML;
+ submitButton.disabled = false;
+submitButton.innerHTML = originalButtonContent;
     });
 
 });
