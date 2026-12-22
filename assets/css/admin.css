@@ -4499,3 +4499,183 @@ a {
         padding: 14px;
     }
 }
+/* ========================================
+   INCOMING ARCHIVE AND RESTORE
+======================================== */
+
+
+/* Archive banner */
+
+.incoming-archive-banner {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 25px;
+    background: linear-gradient(
+        135deg,
+        #fff7ed,
+        #ffedd5
+    );
+    border: 1px solid #fed7aa;
+    border-right: 4px solid #ea580c;
+    border-radius: 12px;
+    margin-bottom: 22px;
+    color: #9a3412;
+}
+
+.incoming-archive-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 75px;
+    height: 75px;
+    flex-shrink: 0;
+    border-radius: 16px;
+    background: #fed7aa;
+    color: #c2410c;
+    font-size: 32px;
+}
+
+.incoming-archive-banner h2 {
+    font-size: 32px;
+    margin: 0 0 5px;
+    color: #9a3412;
+}
+
+.incoming-archive-banner strong {
+    font-size: 16px;
+}
+
+.incoming-archive-banner p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+
+/* Archived table */
+
+.incoming-archived-table {
+    min-width: 1100px;
+}
+
+.incoming-archive-page
+.incoming-table thead {
+    background: #fff7ed;
+}
+
+
+/* Archive and restore forms */
+
+.incoming-row-actions
+.archive-action-form,
+
+.iv-header-actions
+.archive-action-form {
+    display: inline-flex;
+    margin: 0;
+    padding: 0;
+}
+
+
+/* Archive button */
+
+.incoming-archive-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 13px;
+    background: #ffedd5;
+    color: #c2410c;
+    border: 1px solid #fed7aa;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transition: 0.2s ease;
+}
+
+.incoming-archive-btn:hover {
+    background: #fed7aa;
+    color: #9a3412;
+}
+
+
+/* Restore button */
+
+.incoming-restore-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 13px;
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transition: 0.2s ease;
+}
+
+.incoming-restore-btn:hover {
+    background: #bbf7d0;
+    color: #166534;
+}
+
+
+/* Details page buttons */
+
+.iv-header-actions
+.incoming-archive-btn,
+
+.iv-header-actions
+.incoming-restore-btn {
+    padding: 11px 18px;
+    font-size: 13px;
+}
+
+
+/* Keyboard accessibility */
+
+.incoming-archive-btn:focus-visible,
+
+.incoming-restore-btn:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+
+/* Responsive design */
+
+@media (max-width: 600px) {
+
+    .incoming-archive-banner {
+        padding: 16px;
+        gap: 14px;
+    }
+
+    .incoming-archive-icon {
+        width: 55px;
+        height: 55px;
+        font-size: 24px;
+    }
+
+    .incoming-archive-banner h2 {
+        font-size: 26px;
+    }
+
+    .incoming-archive-banner p {
+        font-size: 12px;
+    }
+}

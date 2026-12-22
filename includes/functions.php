@@ -1257,3 +1257,444 @@ function removeReplacedIncomingFiles(
     }
 }
 
+// ========================================
+// INCOMING ARCHIVE AND RESTORE
+// ========================================
+
+function changeIncomingArchiveStatus(
+    PDO $pdo,
+    int $documentId,
+    int $adminId,
+    bool $archive
+): bool {
+
+    try {
+
+        $pdo->beginTransaction();
+
+
+        // Lock the incoming letter
+
+        $stmt = $pdo->prepare("
+            SELECT
+                id,
+                register_no,
+                deleted_at
+
+            FROM incoming_letters
+
+            WHERE id = ?
+
+            FOR UPDATE
+        ");
+
+        $stmt->execute([$documentId]);
+
+        $letter = $stmt->fetch(PDO::FETCH_ASSOC);
+
+
+        // Verify document exists
+
+        if (!$letter) {
+
+            $pdo->rollBack();
+
+            return false;
+        }
+
+
+        $isArchived =
+            $letter['deleted_at'] !== null;
+
+
+        // Prevent duplicate operations
+
+        if ($isArchived === $archive) {
+
+            $pdo->rollBack();
+
+            return false;
+        }
+
+
+        // Archive document
+
+        if ($archive) {
+
+            $stmt = $pdo->prepare("
+                UPDATE incoming_letters
+
+                SET
+
+                    deleted_at = NOW(),
+
+                    deleted_by = ?
+
+                WHERE id = ?
+
+                AND deleted_at IS NULL
+            ");
+
+            $stmt->execute([
+                $adminId,
+                $documentId
+            ]);
+
+            $action = 'archive';
+
+        } else {
+
+            // Restore document
+
+            $stmt = $pdo->prepare("
+                UPDATE incoming_letters
+
+                SET
+
+                    deleted_at = NULL,
+
+                    deleted_by = NULL
+
+                WHERE id = ?
+
+                AND deleted_at IS NOT NULL
+            ");
+
+            $stmt->execute([$documentId]);
+
+            $action = 'restore';
+        }
+
+
+        if ($stmt->rowCount() !== 1) {
+
+            throw new RuntimeException(
+                'Archive status was not changed.'
+            );
+        }
+
+
+        // Record audit log
+
+        $stmt = $pdo->prepare("
+            INSERT INTO audit_logs (
+
+                user_id,
+
+                action,
+
+                module,
+
+                record_id,
+
+                description,
+
+                ip_address
+
+            )
+
+            VALUES (?, ?, ?, ?, ?, ?)
+        ");
+
+        $stmt->execute([
+
+            $adminId,
+
+            $action,
+
+            'incoming',
+
+            $documentId,
+
+            'Incoming letter '
+                . $action
+                . ': '
+                . $letter['register_no'],
+
+            $_SERVER['REMOTE_ADDR'] ?? null
+
+        ]);
+
+
+        $pdo->commit();
+
+        return true;
+
+    } catch (Throwable $e) {
+
+        if ($pdo->inTransaction()) {
+
+            $pdo->rollBack();
+        }
+
+        error_log(
+            'Incoming archive error: '
+            . $e->getMessage()
+        );
+
+        return false;
+    }
+}
+
+// ========================================
+// INCOMING MASTER SEARCH
+// ========================================
+
+function buildIncomingMasterSearch(
+    string $search,
+    array &$conditions,
+    array &$params
+): void {
+
+    $search = mb_substr(
+        trim($search),
+        0,
+        250,
+        'UTF-8'
+    );
+
+    if ($search === '') {
+        return;
+    }
+
+
+    // Normalize highly secret status
+
+    $search = preg_replace(
+        '/(?:ډېر|ډیر)\s+محرم/u',
+        'highly_secret',
+        $search
+    );
+
+
+    // Split search into keywords
+
+    $keywords = preg_split(
+        '/\s+/u',
+        $search,
+        -1,
+        PREG_SPLIT_NO_EMPTY
+    );
+
+    if (!$keywords) {
+        return;
+    }
+
+    $keywords = array_slice(
+        $keywords,
+        0,
+        10
+    );
+
+
+    // Searchable fields
+
+    $searchColumns = [
+
+        'il.register_no',
+
+        'il.original_outgoing_no',
+
+        'il.original_receipt_no',
+
+        'il.file_no',
+
+        'il.subject',
+
+        'il.sender_name',
+
+        'il.description',
+
+        'il.approver_name',
+
+        'il.letter_date',
+
+        'il.received_date',
+
+        'il.registration_date',
+
+        'il.page_count',
+
+        'il.deleted_at',
+
+        'o.organization_name'
+
+    ];
+
+
+    // Status mapping
+
+    $statusMap = [
+
+        'عاجل' => ['urgency', 'urgent'],
+
+        'urgent' => ['urgency', 'urgent'],
+
+        'عادي' => ['urgency', 'normal'],
+
+        'normal' => ['urgency', 'normal'],
+
+        'محرم' => ['confidentiality', 'secret'],
+
+        'secret' => ['confidentiality', 'secret'],
+
+        'highly_secret' => [
+            'confidentiality',
+            'highly_secret'
+        ]
+
+    ];
+
+
+    foreach ($keywords as $keyword) {
+
+        $keyword = mb_strtolower(
+            $keyword,
+            'UTF-8'
+        );
+
+
+        // Status search
+
+        if (isset($statusMap[$keyword])) {
+
+            [$column, $value] =
+                $statusMap[$keyword];
+
+            $conditions[] = "il.$column = ?";
+
+            $params[] = $value;
+
+            continue;
+        }
+
+
+        // PDF search
+
+        if ($keyword === 'pdf') {
+
+            $conditions[] = "EXISTS (
+
+                SELECT 1
+
+                FROM document_attachments da
+
+                WHERE da.incoming_id = il.id
+
+                AND da.mime_type = 'application/pdf'
+
+            )";
+
+            continue;
+        }
+
+
+        // Image search
+
+        if (in_array(
+
+            $keyword,
+
+            ['عکس', 'image', 'jpg', 'png'],
+
+            true
+
+        )) {
+
+            $conditions[] = "EXISTS (
+
+                SELECT 1
+
+                FROM document_attachments da
+
+                WHERE da.incoming_id = il.id
+
+                AND da.mime_type IN (
+                    'image/jpeg',
+                    'image/png'
+                )
+
+            )";
+
+            continue;
+        }
+
+
+        // Search normal document fields
+
+        $keywordConditions = [];
+
+        $pattern = '%' . $keyword . '%';
+
+        foreach ($searchColumns as $column) {
+
+            $keywordConditions[] =
+                "$column LIKE ?";
+
+            $params[] = $pattern;
+        }
+
+
+        // Search attachment filenames
+
+        $keywordConditions[] = "EXISTS (
+
+            SELECT 1
+
+            FROM document_attachments da
+
+            WHERE da.incoming_id = il.id
+
+            AND da.file_name LIKE ?
+
+        )";
+
+        $params[] = $pattern;
+
+
+        // Search registrar name
+
+        $keywordConditions[] = "EXISTS (
+
+            SELECT 1
+
+            FROM users u
+
+            WHERE u.id = il.created_by
+
+            AND u.full_name LIKE ?
+
+        )";
+
+        $params[] = $pattern;
+
+
+        // Search archiving administrator
+
+        $keywordConditions[] = "EXISTS (
+
+            SELECT 1
+
+            FROM users au
+
+            WHERE au.id = il.deleted_by
+
+            AND au.full_name LIKE ?
+
+        )";
+
+        $params[] = $pattern;
+
+
+        // Combine keyword conditions
+
+        $conditions[] = '('
+
+            . implode(
+                ' OR ',
+                $keywordConditions
+            )
+
+            . ')';
+    }
+}

@@ -223,6 +223,7 @@ require_once __DIR__ . '/../../includes/header.php';
             <!-- #region 
              
             -->
+     
             <?php if (!$isArchived): ?>
 
     <a href="edit.php?id=<?= (int) $letter['id'] ?>"
@@ -233,16 +234,91 @@ require_once __DIR__ . '/../../includes/header.php';
         د مکتوب سمون
 
     </a>
+    <?php if ($isArchived): ?>
+
+    <form
+        method="POST"
+        action="restore.php"
+        class="archive-action-form"
+        data-confirm-action="restore"
+        data-document="<?= incomingViewEscape(
+            $letter['subject']
+        ) ?>">
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="<?= incomingViewEscape(
+                csrfToken()
+            ) ?>">
+
+        <input
+            type="hidden"
+            name="id"
+            value="<?= (int) $letter['id'] ?>">
+
+        <button
+            type="submit"
+            class="iv-btn incoming-restore-btn">
+
+            <i class="fas fa-undo"></i>
+
+            بېرته فعالول
+
+        </button>
+
+    </form>
+
+<?php else: ?>
+
+    <form
+        method="POST"
+        action="archive.php"
+        class="archive-action-form"
+        data-confirm-action="archive"
+        data-document="<?= incomingViewEscape(
+            $letter['subject']
+        ) ?>">
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="<?= incomingViewEscape(
+                csrfToken()
+            ) ?>">
+
+        <input
+            type="hidden"
+            name="id"
+            value="<?= (int) $letter['id'] ?>">
+
+        <button
+            type="submit"
+            class="iv-btn incoming-archive-btn">
+
+            <i class="fas fa-archive"></i>
+
+            مکتوب ارشیف کول
+
+        </button>
+
+    </form>
 
 <?php endif; ?>
-            <a href="index.php"
-               class="iv-btn iv-back-btn">
 
-                <i class="fas fa-arrow-right"></i>
+<?php endif; ?>
+            <a
+    href="<?= $isArchived
+        ? 'archived.php'
+        : 'index.php' ?>"
 
-                بېرته لېست ته
+    class="iv-btn iv-back-btn">
 
-            </a>
+    <i class="fas fa-arrow-right"></i>
+
+    بېرته لېست ته
+
+</a>
 
         </div>
 

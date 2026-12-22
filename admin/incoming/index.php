@@ -138,135 +138,11 @@ $params = [];
 // MASTER SEARCH
 // ===================================
 
-if ($search !== '') {
-
-    $normalizedSearch = preg_replace(
-        '/ډېر\s+محرم/u',
-        'highly_secret',
-        $search
-    );
-
-    $keywords = preg_split(
-        '/\s+/u',
-        $normalizedSearch,
-        -1,
-        PREG_SPLIT_NO_EMPTY
-    );
-
-    // Limit the number of search keywords
-    $keywords = array_slice($keywords, 0, 10);
-
-    $searchColumns = [
-        'il.register_no',
-        'il.original_outgoing_no',
-        'il.original_receipt_no',
-        'il.file_no',
-        'il.subject',
-        'il.sender_name',
-        'il.description',
-        'il.approver_name',
-        'il.letter_date',
-        'il.received_date',
-        'il.registration_date',
-        'il.page_count',
-        'o.organization_name'
-    ];
-
-    $statusMap = [
-        'عاجل' => ['urgency', 'urgent'],
-        'urgent' => ['urgency', 'urgent'],
-
-        'عادي' => ['urgency', 'normal'],
-        'normal' => ['urgency', 'normal'],
-
-        'محرم' => ['confidentiality', 'secret'],
-        'secret' => ['confidentiality', 'secret'],
-
-        'highly_secret' => [
-            'confidentiality',
-            'highly_secret'
-        ]
-    ];
-
-    foreach ($keywords as $keyword) {
-
-        $keyword = mb_strtolower($keyword, 'UTF-8');
-
-        // Search urgency and confidentiality
-
-        if (isset($statusMap[$keyword])) {
-
-            [$column, $value] = $statusMap[$keyword];
-
-            $conditions[] = "il.$column = ?";
-
-            $params[] = $value;
-
-            continue;
-        }
-
-        // Search PDF attachments
-
-        if ($keyword === 'pdf') {
-
-            $conditions[] = "EXISTS (
-                SELECT 1
-                FROM document_attachments da
-                WHERE da.incoming_id = il.id
-                AND da.mime_type = 'application/pdf'
-            )";
-
-            continue;
-        }
-
-        // Search image attachments
-
-        if (in_array(
-            $keyword,
-            ['عکس', 'image', 'jpg', 'png'],
-            true
-        )) {
-
-            $conditions[] = "EXISTS (
-                SELECT 1
-                FROM document_attachments da
-                WHERE da.incoming_id = il.id
-                AND da.mime_type IN (
-                    'image/jpeg',
-                    'image/png'
-                )
-            )";
-
-            continue;
-        }
-
-        // Search all document fields
-
-        $keywordConditions = [];
-
-        foreach ($searchColumns as $column) {
-
-            $keywordConditions[] = "$column LIKE ?";
-
-            $params[] = '%' . $keyword . '%';
-        }
-
-        // Search attachment filenames
-
-        $keywordConditions[] = "EXISTS (
-            SELECT 1
-            FROM document_attachments da
-            WHERE da.incoming_id = il.id
-            AND da.file_name LIKE ?
-        )";
-
-        $params[] = '%' . $keyword . '%';
-
-        $conditions[] = '(' .
-            implode(' OR ', $keywordConditions) .
-            ')';
-    }
-}
+buildIncomingMasterSearch(
+    $search,
+    $conditions,
+    $params
+);
 // Combine conditions
 
 $where = implode(' AND ', $conditions);
@@ -453,17 +329,20 @@ require_once __DIR__ . '/../../includes/header.php';
 
         <!-- Archive page will be implemented later -->
 
-        <span class="incoming-nav-item incoming-pending">
+       <a href="archived.php"
+   class="incoming-nav-item">
 
-            <i class="fas fa-archive"></i>
+    <i class="fas fa-archive"></i>
 
-            ارشیف شوي
+    ارشیف شوي
 
-            <span>
-                <?= (int) $stats['archived_letters'] ?>
-            </span>
+    <span>
 
-        </span>
+        <?= (int) $stats['archived_letters'] ?>
+
+    </span>
+
+</a>
 
     </div>
 
@@ -913,6 +792,36 @@ require_once __DIR__ . '/../../includes/header.php';
     سمون
 
 </a>
+<form
+    method="POST"
+    action="archive.php"
+    class="archive-action-form"
+    data-confirm-action="archive"
+    data-document="<?= incomingEscape(
+        $letter['subject']
+    ) ?>">
+
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="<?= incomingEscape(csrfToken()) ?>">
+
+    <input
+        type="hidden"
+        name="id"
+        value="<?= (int) $letter['id'] ?>">
+
+    <button
+        type="submit"
+        class="incoming-archive-btn">
+
+        <i class="fas fa-archive"></i>
+
+        ارشیف
+
+    </button>
+
+</form>
 
                                     </div>
 
