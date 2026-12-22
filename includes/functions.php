@@ -862,3 +862,227 @@ function saveIncomingAttachments(
         ]);
     }
 }
+// ========================================
+// OUTGOING LETTERS MASTER SEARCH
+// ========================================
+
+function buildOutgoingMasterSearch(
+    string $search,
+    array &$conditions,
+    array &$params
+): void {
+
+    $search = mb_substr(
+        trim($search),
+        0,
+        250,
+        'UTF-8'
+    );
+
+    if ($search === '') {
+        return;
+    }
+
+    // Normalize highly secret keyword
+
+    $search = preg_replace(
+        '/(?:ډېر|ډیر)\s+محرم/u',
+        'highly_secret',
+        $search
+    );
+
+    $keywords = preg_split(
+        '/\s+/u',
+        $search,
+        -1,
+        PREG_SPLIT_NO_EMPTY
+    );
+
+    if (!$keywords) {
+        return;
+    }
+
+    $keywords = array_slice($keywords, 0, 10);
+
+    // Main outgoing letter fields
+
+    $searchColumns = [
+        'ol.register_no',
+        'ol.outgoing_no',
+        'ol.file_no',
+        'ol.subject',
+        'ol.description',
+        'ol.approver_name',
+        'ol.letter_date',
+        'ol.registration_date',
+        'ol.page_count'
+    ];
+
+    // Status keywords
+
+    $statusMap = [
+
+        'عاجل' => ['urgency', 'urgent'],
+        'urgent' => ['urgency', 'urgent'],
+
+        'عادي' => ['urgency', 'normal'],
+        'normal' => ['urgency', 'normal'],
+
+        'محرم' => ['confidentiality', 'secret'],
+        'secret' => ['confidentiality', 'secret'],
+
+        'highly_secret' => [
+            'confidentiality',
+            'highly_secret'
+        ]
+    ];
+
+    foreach ($keywords as $keyword) {
+
+        $keyword = mb_strtolower(
+            $keyword,
+            'UTF-8'
+        );
+
+        // Search urgency and confidentiality
+
+        if (isset($statusMap[$keyword])) {
+
+            [$column, $value] = $statusMap[$keyword];
+
+            $conditions[] = "ol.$column = ?";
+
+            $params[] = $value;
+
+            continue;
+        }
+
+        // Search PDF attachments
+
+        if ($keyword === 'pdf') {
+
+            $conditions[] = "EXISTS (
+
+                SELECT 1
+
+                FROM document_attachments da
+
+                WHERE da.outgoing_id = ol.id
+
+                AND da.mime_type = 'application/pdf'
+
+            )";
+
+            continue;
+        }
+
+        // Search image attachments
+
+        if (in_array(
+            $keyword,
+            ['عکس', 'image', 'jpg', 'png'],
+            true
+        )) {
+
+            $conditions[] = "EXISTS (
+
+                SELECT 1
+
+                FROM document_attachments da
+
+                WHERE da.outgoing_id = ol.id
+
+                AND da.mime_type IN (
+                    'image/jpeg',
+                    'image/png'
+                )
+
+            )";
+
+            continue;
+        }
+
+        // Search main letter fields
+
+        $keywordConditions = [];
+
+        $pattern = '%' . $keyword . '%';
+
+        foreach ($searchColumns as $column) {
+
+            $keywordConditions[] = "$column LIKE ?";
+
+            $params[] = $pattern;
+        }
+
+        // Search recipient organizations,
+        // receipt numbers and recipient names
+
+        $keywordConditions[] = "EXISTS (
+
+            SELECT 1
+
+            FROM outgoing_recipients r
+
+            LEFT JOIN organizations o
+                ON o.id = r.organization_id
+
+            WHERE r.outgoing_id = ol.id
+
+            AND (
+
+                r.receipt_no LIKE ?
+
+                OR r.recipient_name LIKE ?
+
+                OR o.organization_name LIKE ?
+
+            )
+
+        )";
+
+        $params[] = $pattern;
+        $params[] = $pattern;
+        $params[] = $pattern;
+
+        // Search attachment filenames
+
+        $keywordConditions[] = "EXISTS (
+
+            SELECT 1
+
+            FROM document_attachments da
+
+            WHERE da.outgoing_id = ol.id
+
+            AND da.file_name LIKE ?
+
+        )";
+
+        $params[] = $pattern;
+
+        // Search registrar name
+
+        $keywordConditions[] = "EXISTS (
+
+            SELECT 1
+
+            FROM users u
+
+            WHERE u.id = ol.created_by
+
+            AND u.full_name LIKE ?
+
+        )";
+
+        $params[] = $pattern;
+
+        // Combine all fields for this keyword
+
+        $conditions[] = '(' .
+
+            implode(' OR ', $keywordConditions) .
+
+        ')';
+    }
+}

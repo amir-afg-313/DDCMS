@@ -78,32 +78,13 @@ $params = [];
 
 // Search
 
-if ($search !== '') {
+// Master Search
 
-    $conditions[] = "(
-        ol.register_no LIKE ?
-        OR ol.outgoing_no LIKE ?
-        OR ol.subject LIKE ?
-        OR ol.file_no LIKE ?
-        OR EXISTS (
-            SELECT 1
-            FROM outgoing_recipients r
-            LEFT JOIN organizations o
-                ON o.id = r.organization_id
-            WHERE r.outgoing_id = ol.id
-            AND (
-                r.receipt_no LIKE ?
-                OR r.recipient_name LIKE ?
-                OR o.organization_name LIKE ?
-            )
-        )
-    )";
-
-    for ($i = 0; $i < 7; $i++) {
-        $params[] = '%' . $search . '%';
-    }
-}
-
+buildOutgoingMasterSearch(
+    $search,
+    $conditions,
+    $params
+);
 // Urgency
 
 if (in_array($urgency, ['normal', 'urgent'], true)) {
@@ -459,164 +440,80 @@ $filteredPrintUrl = 'print.php?' .
 
     <!-- Search and Filters -->
 
-    <div class="outgoing-panel">
-
-        <div class="outgoing-panel-heading">
-
-            <h3>د مکتوبونو لټون او فلټر</h3>
-
-            <p>د اړینو معلوماتو پر اساس مکتوب پیدا کړئ.</p>
-
-        </div>
-
-        <form method="GET" class="outgoing-filter-form">
-
-            <div class="outgoing-filter-grid">
-
-                <div class="outgoing-field outgoing-search-field">
-
-                    <label>عمومي لټون</label>
-
-                    <input type="search"
-                           name="search"
-                           value="<?= outgoingEscape($search) ?>"
-                           placeholder="ثبت، صادره، رسید ګڼه یا موضوع...">
-
-                </div>
-
-
-                <div class="outgoing-field">
-
-                    <label>ترلاسه کوونکې اداره</label>
-
-                    <select name="organization">
-
-                        <option value="">ټولې ادارې</option>
-
-                        <?php foreach ($organizations as $org): ?>
-
-                            <option
-                                value="<?= (int) $org['id'] ?>"
-
-                                <?= (string) $org['id'] === $organization
-                                    ? 'selected' : '' ?>>
-
-                                <?= outgoingEscape(
-                                    $org['organization_name']
-                                ) ?>
-
-                            </option>
-
-                        <?php endforeach; ?>
-
-                    </select>
-
-                </div>
-
-
-                <div class="outgoing-field">
-
-                    <label>عاجلیت</label>
-
-                    <select name="urgency">
-
-                        <option value="">ټول</option>
-
-                        <option value="normal"
-                            <?= $urgency === 'normal'
-                                ? 'selected' : '' ?>>
-
-                            عادي
-
-                        </option>
-
-                        <option value="urgent"
-                            <?= $urgency === 'urgent'
-                                ? 'selected' : '' ?>>
-
-                            عاجل
-
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-                <div class="outgoing-field">
-
-                    <label>محرمیت</label>
-
-                    <select name="confidentiality">
-
-                        <option value="">ټول</option>
-
-                        <option value="secret"
-                            <?= $confidentiality === 'secret'
-                                ? 'selected' : '' ?>>
-
-                            محرم
-
-                        </option>
-
-                        <option value="highly_secret"
-                            <?= $confidentiality === 'highly_secret'
-                                ? 'selected' : '' ?>>
-
-                            ډېر محرم
-
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-                <div class="outgoing-field">
-
-                    <label>د ثبت له نېټې څخه</label>
-
-                    <input type="date"
-                           name="from_date"
-                           value="<?= outgoingEscape($fromDate) ?>">
-
-                </div>
-
-
-                <div class="outgoing-field">
-
-                    <label>د ثبت تر نېټې پورې</label>
-
-                    <input type="date"
-                           name="to_date"
-                           value="<?= outgoingEscape($toDate) ?>">
-
-                </div>
-
-            </div>
-
-
-            <div class="outgoing-filter-actions">
-
-                <button type="submit"
-                        class="outgoing-btn outgoing-btn-primary">
-
-                    مکتوب ولټوئ
-
-                </button>
+    <!-- =====================================
+     MASTER SEARCH
+====================================== -->
+
+<div class="master-search-container">
+
+    <form method="GET"
+          action="index.php"
+          class="master-search-form">
+
+        <div class="master-search-input-wrapper">
+
+            <i class="fas fa-search master-search-icon"></i>
+
+            <input
+                type="search"
+                name="search"
+                id="masterSearch"
+                class="master-search-input"
+                placeholder="د ګڼه، موضوع، ادارې، نېټې او نورو معلوماتو لټون..."
+                value="<?= outgoingEscape($search) ?>"
+                maxlength="250"
+                autocomplete="off"
+                aria-label="د صادره مکتوبونو لټون">
+
+            <?php if ($search !== ''): ?>
 
                 <a href="index.php"
-                   class="outgoing-btn outgoing-btn-light">
+                   class="master-search-clear"
+                   title="لټون پاکول"
+                   aria-label="لټون پاکول">
 
-                    فلټر پاکول
+                    <i class="fas fa-times"></i>
 
                 </a>
 
-            </div>
+            <?php endif; ?>
 
-        </form>
+        </div>
 
-    </div>
+        <button type="submit"
+                class="master-search-button">
+
+            <i class="fas fa-search"></i>
+
+            لټون
+
+        </button>
+
+    </form>
+
+    <?php if ($search !== ''): ?>
+
+        <div class="master-search-results">
+
+            د
+
+            <strong>
+                <?= outgoingEscape($search) ?>
+            </strong>
+
+            لپاره
+
+            <strong>
+                <?= (int) $totalRecords ?>
+            </strong>
+
+            مکتوبونه پیدا شول.
+
+        </div>
+
+    <?php endif; ?>
+
+</div>
 
 
     <!-- Letters Table -->

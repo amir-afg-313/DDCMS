@@ -139,32 +139,16 @@ if ($mode === 'filtered') {
 
     $toDate = cleanInput($_GET['to_date'] ?? '');
 
-    if ($search !== '') {
+    $search = isset($_GET['search'])
+    && is_string($_GET['search'])
+    ? trim($_GET['search'])
+    : '';
 
-        $conditions[] = "(
-            ol.register_no LIKE ?
-            OR ol.outgoing_no LIKE ?
-            OR ol.subject LIKE ?
-            OR ol.file_no LIKE ?
-            OR EXISTS (
-                SELECT 1
-                FROM outgoing_recipients r
-                LEFT JOIN organizations o
-                    ON o.id = r.organization_id
-                WHERE r.outgoing_id = ol.id
-                AND (
-                    r.receipt_no LIKE ?
-                    OR r.recipient_name LIKE ?
-                    OR o.organization_name LIKE ?
-                )
-            )
-        )";
-
-        $params = array_merge(
-            $params,
-            array_fill(0, 7, '%' . $search . '%')
-        );
-    }
+buildOutgoingMasterSearch(
+    $search,
+    $conditions,
+    $params
+);
 
     if (in_array(
         $urgency,
