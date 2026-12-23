@@ -1698,3 +1698,265 @@ function buildIncomingMasterSearch(
             . ')';
     }
 }
+function validateDecisionAttachments(): array
+{
+    $validatedFiles = [];
+
+    $fields = [
+        'decision_image' => 'image',
+        'decision_pdf'   => 'pdf'
+    ];
+
+    foreach ($fields as $field => $type) {
+
+        if (
+            !isset($_FILES[$field]) ||
+            $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE
+        ) {
+            continue;
+        }
+
+        $file = $_FILES[$field];
+
+        $normalized = [
+            'name'     => [$file['name']],
+            'type'     => [$file['type']],
+            'tmp_name' => [$file['tmp_name']],
+            'error'    => [$file['error']],
+            'size'     => [$file['size']]
+        ];
+
+        $files = validateAttachments($normalized);
+
+        foreach ($files as $validatedFile) {
+
+            $mime = $validatedFile['mime_type'];
+
+            if (
+                $type === 'image' &&
+                !in_array($mime, ['image/jpeg', 'image/png'], true)
+            ) {
+                throw new RuntimeException(
+                    'یوازې JPG او PNG عکسونه منل کېږي.'
+                );
+            }
+
+            if (
+                $type === 'pdf' &&
+                $mime !== 'application/pdf'
+            ) {
+                throw new RuntimeException(
+                    'یوازې PDF فایل منل کېږي.'
+                );
+            }
+
+            $validatedFiles[] = $validatedFile;
+        }
+    }
+
+    return $validatedFiles;
+}
+function saveDecisionAttachments(
+    PDO $pdo,
+    string $decisionId,
+    array $files,
+    array &$savedPaths
+): void {
+
+    if (empty($files)) {
+        return;
+    }
+
+    $relativeDirectory = 'decisions/' . $decisionId;
+
+    $directory = DOCUMENT_STORAGE . '/' . $relativeDirectory;
+
+    if (!is_dir($directory)) {
+
+        if (
+            !mkdir($directory, 0750, true) &&
+            !is_dir($directory)
+        ) {
+            throw new RuntimeException(
+                'د فایلونو فولډر جوړ نه شو.'
+            );
+        }
+    }
+
+    $stmt = $pdo->prepare("
+        INSERT INTO document_attachments (
+            decision_id,
+            file_name,
+            stored_name,
+            file_path,
+            mime_type,
+            file_size,
+            page_number
+        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+    ");
+
+    foreach ($files as $file) {
+
+        $storedName = bin2hex(random_bytes(16))
+            . '.'
+            . $file['extension'];
+
+        $relativePath = $relativeDirectory
+            . '/'
+            . $storedName;
+
+        $absolutePath = DOCUMENT_STORAGE
+            . '/'
+            . $relativePath;
+
+        if (!move_uploaded_file(
+            $file['tmp_name'],
+            $absolutePath
+        )) {
+            throw new RuntimeException(
+                'د فایل ذخیره کولو پر مهال ستونزه رامنځته شوه.'
+            );
+        }
+
+        $savedPaths[] = $absolutePath;
+
+        $pageNumber = $file['mime_type'] === 'application/pdf'
+            ? null
+            : 1;
+
+        $stmt->execute([
+            $decisionId,
+            $file['original_name'],
+            $storedName,
+            $relativePath,
+            $file['mime_type'],
+            $file['size'],
+            $pageNumber
+        ]);
+    }
+}
+function buildDecisionMasterSearch(
+    string $search,
+    array &$conditions,
+    array &$params
+): void {
+
+    $search = mb_substr(trim($search), 0, 250);
+
+    if ($search === '') {
+        return;
+    }
+
+    $tokens = preg_split(
+        '/\s+/u',
+        $search,
+        -1,
+        PREG_SPLIT_NO_EMPTY
+    );
+
+    $tokens = array_slice($tokens ?: [], 0, 10);
+
+    $columns = [
+        'dl.register_no',
+        'dl.file_no',
+        'dl.decision_date',
+        'dl.decision_maker',
+        'dl.summary',
+        'dl.first_party_name',
+        'dl.first_party_father_name',
+        'dl.first_party_province',
+        'dl.first_party_district',
+        'dl.second_party_name',
+        'dl.second_party_father_name',
+        'dl.second_party_province',
+        'dl.second_party_district',
+        'dl.created_at'
+    ];
+
+    foreach ($tokens as $token) {
+
+        $keyword = mb_strtolower($token);
+
+        // Search PDF attachments
+
+        if ($keyword === 'pdf') {
+
+            $conditions[] = "
+                EXISTS (
+                    SELECT 1
+                    FROM document_attachments da
+                    WHERE da.decision_id = dl.id
+                    AND da.mime_type = 'application/pdf'
+                )
+            ";
+
+            continue;
+        }
+
+        // Search image attachments
+
+        if (in_array(
+            $keyword,
+            ['عکس', 'image', 'jpg', 'png'],
+            true
+        )) {
+
+            $conditions[] = "
+                EXISTS (
+                    SELECT 1
+                    FROM document_attachments da
+                    WHERE da.decision_id = dl.id
+                    AND da.mime_type IN (
+                        'image/jpeg',
+                        'image/png'
+                    )
+                )
+            ";
+
+            continue;
+        }
+
+        $parts = [];
+
+        $value = '%' . strtr($token, [
+            '!' => '!!',
+            '%' => '!%',
+            '_' => '!_'
+        ]) . '%';
+
+        foreach ($columns as $column) {
+
+            $parts[] = "$column LIKE ? ESCAPE '!'";
+
+            $params[] = $value;
+        }
+
+        // Search registrar
+
+        $parts[] = "
+            EXISTS (
+                SELECT 1
+                FROM users u
+                WHERE u.id = dl.created_by
+                AND u.full_name LIKE ? ESCAPE '!'
+            )
+        ";
+
+        $params[] = $value;
+
+        // Search attachment filenames
+
+        $parts[] = "
+            EXISTS (
+                SELECT 1
+                FROM document_attachments da
+                WHERE da.decision_id = dl.id
+                AND da.file_name LIKE ? ESCAPE '!'
+            )
+        ";
+
+        $params[] = $value;
+
+        $conditions[] = '(' . implode(' OR ', $parts) . ')';
+    }
+}

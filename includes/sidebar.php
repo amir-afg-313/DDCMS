@@ -34,10 +34,14 @@
 
 </a>
 
-        <a href="#" class="nav-link">
-         <i class="fa-solid fa-scale-balanced"></i>
-            <span>فیصله خطونه</span>
-        </a>
+        <a href="<?= BASE_URL ?>/admin/decisions/index.php"
+   class="nav-link <?= strpos($_SERVER['SCRIPT_NAME'], '/admin/decisions/') !== false ? 'active' : '' ?>">
+
+    <i class="fa-solid fa-scale-balanced"></i>
+
+    <span>فیصلې</span>
+
+</a>
 
         <a href="#" class="nav-link">
            <i class="fa-solid fa-file-pen"></i>
