@@ -5,7 +5,8 @@ require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/functions.php';
 
 requireLogin();
-
+$existingImage = null;
+$existingPdf = null;
 $page_title = 'د وارده مکتوب ثبتول';
 
 $errors = [];
@@ -798,7 +799,7 @@ require_once __DIR__ . '/../../includes/header.php';
             <label>د مکتوب عکس</label>
 
 
-            <?php if ($existingImage): ?>
+           <?php if (!empty($existingImage)): ?>
 
                 <div class="incoming-existing-file">
 
@@ -923,7 +924,7 @@ require_once __DIR__ . '/../../includes/header.php';
             <label>د مکتوب PDF فایل</label>
 
 
-            <?php if ($existingPdf): ?>
+            <?php if (!empty($existingPdf)): ?>
 
                 <div class="incoming-existing-file">
 

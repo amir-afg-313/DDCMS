@@ -10,17 +10,17 @@
 
     <nav class="sidebar-nav">
 
-        <span class="nav-title">اصلي برخه</span>
+        <span class="nav-title">اصلي برخه<i class="fa-solid fa-gauge-high"></i></span>
 
        <a href="<?= BASE_URL ?>/admin/dashboard.php"
    class="nav-link">
-    <span>▦</span>
+<i class="fa-solid fa-table-columns"></i>
     <span>ډشبورډ</span>
 </a>
  
 <a class="nav-link" href="<?= BASE_URL ?>/admin/outgoing/index.php">
 
-    <i class="fas fa-envelope-open"></i>
+    <i class="fa-solid fa-paper-plane"></i>
 
     <span class="nav-title">صادره  مکتوبونه</span>
 
@@ -28,51 +28,51 @@
 
 <a class="nav-link" href="<?= BASE_URL ?>/admin/incoming/index.php">
 
-    <i class="fas fa-envelope-open"></i>
+    <i class="fa-solid fa-inbox"></i>
 
     <span class="nav-title">وارده مکتوبونه</span>
 
 </a>
 
         <a href="#" class="nav-link">
-            <span>📜</span>
+         <i class="fa-solid fa-scale-balanced"></i>
             <span>فیصله خطونه</span>
         </a>
 
         <a href="#" class="nav-link">
-            <span>📝</span>
+           <i class="fa-solid fa-file-pen"></i>
             <span>عریضې</span>
         </a>
 
         <a href="#" class="nav-link">
-            <span>🔎</span>
+       <i class="fa-solid fa-clipboard-question"></i>
             <span>استعلامونه</span>
         </a>
 
         <a href="#" class="nav-link">
-            <span>📂</span>
+          <i class="fa-solid fa-folder-tree"></i>
             <span>متفرقه اسناد</span>
         </a>
 
         <a href="#" class="nav-link">
-            <span>📄</span>
+           <i class="fa-solid fa-file-lines"></i>
             <span>د اسنادو فورمټونه</span>
         </a>
 
         <span class="nav-title">نورې برخې</span>
 
         <a href="#" class="nav-link">
-            <span>📊</span>
+           <i class="fa-solid fa-chart-column"></i>
             <span>راپورونه</span>
         </a>
 
         <a href="#" class="nav-link">
-            <span>🗄️</span>
+          <i class="fa-solid fa-box-archive"></i>
             <span>آرشیف</span>
         </a>
 
         <a href="#" class="nav-link">
-            <span>⚙️</span>
+           <i class="fa-solid fa-gear"></i>
             <span>تنظیمات</span>
         </a>
 
@@ -80,7 +80,7 @@
 
     <div class="sidebar-bottom">
         <a href="<?= BASE_URL ?>/logout.php" class="nav-link logout-link">
-            <span>↪</span>
+            <i class="fa-solid fa-right-from-bracket"></i>
             <span>له سیستم څخه وتل</span>
         </a>
     </div>

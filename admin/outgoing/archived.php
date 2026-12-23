@@ -241,7 +241,7 @@ require_once BASE_PATH . '/includes/header.php';
 
         <div class="archive-banner-icon">
 
-            📁
+            <i class="fa-solid fa-box-archive"></i>
 
         </div>
 
@@ -357,7 +357,7 @@ require_once BASE_PATH . '/includes/header.php';
 
                                 <div class="outgoing-empty">
 
-                                    <div>📂</div>
+                                    <div><i class="fa-solid fa-box-archive"></i></div>
 
                                     <h3>
                                         ارشیف شوی مکتوب پیدا نه شو
@@ -447,7 +447,7 @@ require_once BASE_PATH . '/includes/header.php';
                                     <a href="view.php?id=<?= (int) $letter['id'] ?>"
                                        class="outgoing-action action-view">
 
-                                        کتنه
+                                        <i class="fa-solid fa-eye"></i>
 
                                     </a>
 
@@ -472,7 +472,7 @@ require_once BASE_PATH . '/includes/header.php';
                                         <button type="submit"
                                                 class="restore-row-btn">
 
-                                            بېرته راګرځول
+                                            <i class="fa-solid fa-rotate-left"></i>
 
                                         </button>
 

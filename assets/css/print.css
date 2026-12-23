@@ -1,552 +1,568 @@
-/* ======================================
-   DDCMS PRINT MODULE
-====================================== */
-
-* {
-    box-sizing: border-box;
+/* DDCMS 2.0 — Print and PDF stylesheet
+   Compatible with existing outgoing and incoming report markup. */
+@font-face {
+  font-family: "DDCMS Pashto";
+  src: url("../fonts/Pashto.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
-
+:root {
+  --navy: #10243b;
+  --primary: #1d4ed8;
+  --green: #15803d;
+  --ink: #172b42;
+  --muted: #64748b;
+  --border: #cbd5e1;
+  --surface: #f1f5f9;
+  --paper: #fff;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  min-height: 100%;
+}
 body {
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: Tahoma, Arial, sans-serif;
+  direction: rtl;
+  font-size: 13px;
+  line-height: 1.7;
+}
+/* Preview toolbar */
+.print-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 20px 32px;
+  background: var(--navy);
+  color: #fff;
+  border-bottom: 3px solid #315579;
+  box-shadow: 0 4px 16px #10243b20;
+}
+.toolbar-information {
+  min-width: 0;
+}
+.toolbar-information h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  color: #fff;
+  font-weight: 700;
+}
+.toolbar-information p {
+  margin: 0;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.print-button,
+.print-back-btn,
+.save-pdf-button,
+.print-toolbar .print-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font:
+    600 13px/1.6 Tahoma,
+    Arial,
+    sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    box-shadow 0.18s;
+}
+.print-toolbar .print-action-btn,
+.print-back-btn {
+  background: #fff;
+  color: var(--ink);
+  border-color: var(--border);
+}
+.print-toolbar .print-action-btn:hover,
+.print-back-btn:hover {
+  background: #e2e8f0;
+}
+.print-button,
+.print-toolbar .print-action-btn.print-button,
+#printReportBtn.print-action-btn {
+  background: var(--primary);
+  color: #fff;
+  border-color: #3b82f6;
+}
+.print-button:hover,
+.print-toolbar .print-action-btn.print-button:hover,
+#printReportBtn.print-action-btn:hover {
+  background: #1e40af;
+}
+.save-pdf-button,
+.print-toolbar .print-action-btn.save-pdf-button,
+#savePdfBtn.print-action-btn {
+  background: var(--green);
+  color: #fff;
+  border-color: #22a34a;
+}
+.save-pdf-button:hover,
+.print-toolbar .print-action-btn.save-pdf-button:hover,
+#savePdfBtn.print-action-btn:hover {
+  background: #166534;
+}
+.print-toolbar :is(button, a):focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+.print-toolbar button:disabled,
+.save-pdf-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.save-pdf-button:disabled,
+#savePdfBtn:disabled {
+  cursor: wait;
+}
+/* Physical paper: dimensions include padding. */
+.print-paper {
+  width: 297mm;
+  min-height: 210mm;
+  padding: 12mm;
+  margin: 28px auto;
+  background: var(--paper);
+  color: #111827;
+  direction: rtl;
+  text-align: right;
+  box-shadow:
+    0 0 0 1px #cbd5e1,
+    0 8px 30px #10243b14;
+}
+.report-header {
+  direction: rtl;
+  text-align: center;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 3px double #172b42;
+  color: #111827;
+}
+.report-bismillah {
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.report-header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 5px 0;
+  line-height: 1.5;
+}
+.report-header h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 5px 0;
+  line-height: 1.5;
+}
+.report-header h3 {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 9px 0 0;
+  line-height: 1.5;
+}
+.report-information {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  font-size: 12px;
+}
+.report-period {
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: #334155;
+}
+/* Shared table — never reverse the existing column order. */
+.report-table,
+.incoming-print-paper .report-table {
+  direction: rtl !important;
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  border: 1px solid #475569;
+}
+.report-table th,
+.report-table td {
+  border: 1px solid #64748b;
+  padding: 7px 6px;
+  vertical-align: middle;
+  text-align: center;
+  direction: rtl;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.report-table th {
+  background: #dce6f0;
+  color: #10243b;
+  font-weight: 700;
+}
+.report-table tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+.center-cell {
+  text-align: center;
+}
+.report-table .subject-cell,
+.report-table .organizations-cell,
+.report-table .report-subject,
+.report-table .report-organization {
+  text-align: right;
+}
+.subject-cell,
+.report-subject {
+  font-weight: 500;
+}
+.organization-count {
+  font-weight: 700;
+}
+.report-table .date-cell,
+.report-table .report-date {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+.empty-report {
+  text-align: center !important;
+  padding: 30px !important;
+  color: #64748b;
+}
+.report-totals {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 10px 12px;
+  margin-top: 12px;
+  border: 1px solid #94a3b8;
+  background: #f1f5f9;
+  font-size: 13px;
+  font-weight: 600;
+}
+.report-signature {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 28px;
+  padding: 8px 12px;
+}
+.signature-block {
+  width: 200px;
+  max-width: 100%;
+  text-align: center;
+}
+.signature-line {
+  height: 40px;
+  border-bottom: 1px dotted #475569;
+}
+.report-footer {
+  text-align: center;
+  font-size: 10px;
+  color: #64748b;
+  border-top: 1px solid #cbd5e1;
+  padding-top: 9px;
+  margin-top: 22px;
+}
+.incoming-print-paper {
+  direction: rtl !important;
+}
+.incoming-print-paper .report-table th,
+.incoming-print-paper .report-table td {
+  padding: 7px 5px;
+}
+.report-table thead {
+  display: table-header-group;
+}
+.report-table tr,
+.report-header,
+.report-totals,
+.report-signature,
+.report-footer {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+/* Keep full paper width on small screens, rather than compressing the report. */
+@media screen and (max-width: 1160px) {
+  body {
+    overflow-x: auto;
+  }
+  .print-paper {
+    margin: 18px;
+  }
+  .print-toolbar {
+    padding: 16px 20px;
+  }
+}
+@media screen and (max-width: 600px) {
+  .print-toolbar {
+    padding: 14px;
+    align-items: stretch;
+  }
+  .toolbar-information,
+  .toolbar-actions {
+    width: 100%;
+  }
+  .toolbar-actions {
+    gap: 8px;
+  }
+  .toolbar-actions > :is(a, button) {
+    flex: 1 1 auto;
+    padding-inline: 12px;
+  }
+  .toolbar-information h2 {
+    font-size: 17px;
+  }
+  .print-paper {
+    margin: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .print-toolbar * {
+    transition: none !important;
+  }
+}
+/* Native print: 297mm - 24mm margins = 273mm content width. */
+@page {
+  size: A4 landscape;
+  margin: 12mm;
+}
+@media print {
+  html,
+  body {
     margin: 0;
     padding: 0;
-    background: #e2e8f0;
-    color: #111827;
-    font-family: Tahoma, Arial, sans-serif;
-    direction: rtl;
-    font-size: 13px;
-}
-
-
-/* ======================================
-   PRINT TOOLBAR
-====================================== */
-
-.print-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 15px;
-    padding: 20px 35px;
-    background: #ffffff;
-    border-bottom: 1px solid #cbd5e1;
-}
-
-.toolbar-information h2 {
-    margin: 0 0 8px;
-    font-size: 20px;
-    color: #1e293b;
-}
-
-.toolbar-information p {
-    margin: 0;
-    font-size: 12px;
-    color: #64748b;
-}
-
-.toolbar-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.print-button,
-.print-back-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 22px;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.print-button {
-    background: #2563eb;
-    color: #ffffff;
-    border: 1px solid #2563eb;
-}
-
-.print-button:hover {
-    background: #1d4ed8;
-}
-
-.print-back-btn {
-    background: #f8fafc;
-    color: #475569;
-    border: 1px solid #cbd5e1;
-}
-
-.print-back-btn:hover {
-    background: #e2e8f0;
-}
-
-
-/* ======================================
-   A4 LANDSCAPE PAPER
-====================================== */
-
-.print-paper {
-    width: 297mm;
-    min-height: 210mm;
-    padding: 12mm;
-    margin: 25px auto;
-    background: #ffffff;
-    box-shadow: 0 5px 25px #00000015;
-}
-
-
-/* Official Header */
-
-.report-header {
-    text-align: center;
-    padding-bottom: 18px;
-    margin-bottom: 18px;
-    border-bottom: 2px solid #1e293b;
-}
-
-.report-bismillah {
-    font-size: 18px;
-    font-weight: 700;
-    margin-bottom: 12px;
-}
-
-.report-header h1 {
-    font-size: 23px;
-    margin: 8px 0;
-}
-
-.report-header h2 {
-    font-size: 18px;
-    margin: 8px 0;
-}
-
-.report-header h3 {
-    font-size: 17px;
-    margin: 12px 0 0;
-}
-
-
-/* Report Information */
-
-.report-information {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 15px;
-    font-size: 12px;
-}
-
-.report-period {
-    margin-bottom: 15px;
-    font-size: 12px;
-}
-
-
-/* ======================================
-   REPORT TABLE
-====================================== */
-
-.report-table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-}
-
-.report-table th,
-.report-table td {
-    border: 1px solid #475569;
-    padding: 10px 8px;
-    vertical-align: middle;
-    line-height: 1.9;
-    overflow-wrap: anywhere;
-}
-
-.report-table th {
-    background: #e2e8f0;
-    color: #111827;
-    text-align: center;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.report-table td {
-    font-size: 12px;
-}
-
-.report-table tbody tr:nth-child(even) {
-    background: #f8fafc;
-}
-
-.center-cell {
-    text-align: center;
-}
-
-.subject-cell {
-    text-align: right;
-    font-weight: 500;
-}
-
-.organizations-cell {
-    text-align: right;
-}
-
-.organization-count {
-    font-weight: 700;
-}
-
-.date-cell {
-    direction: ltr;
-    white-space: nowrap;
-}
-
-.empty-report {
-    text-align: center;
-    padding: 30px !important;
-}
-
-
-/* Report Totals */
-
-.report-totals {
-    display: flex;
-    justify-content: space-between;
-    padding: 12px 0;
-    margin-top: 12px;
-    border-bottom: 1px solid #94a3b8;
-    font-size: 13px;
-}
-
-
-/* Signature */
-
-.report-signature {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 35px;
-    padding: 15px;
-}
-
-.signature-block {
-    width: 200px;
-    text-align: center;
-}
-
-.signature-line {
-    height: 40px;
-    border-bottom: 1px dotted #475569;
-}
-
-
-/* Footer */
-
-.report-footer {
-    text-align: center;
-    font-size: 10px;
-    color: #64748b;
-    border-top: 1px solid #cbd5e1;
-    padding-top: 12px;
-    margin-top: 30px;
-}
-
-
-/* ======================================
-   PRINT SETTINGS
-====================================== */
-
-@page {
-    size: A4 landscape;
-    margin: 12mm;
-}
-
-@media print {
-
-    html,
-    body {
-        margin: 0;
-        padding: 0;
-        background: #ffffff;
-    }
-
-    .print-toolbar {
-        display: none !important;
-    }
-
-    .print-paper {
-        width: 100%;
-        min-height: auto;
-        padding: 0;
-        margin: 0;
-        box-shadow: none;
-    }
-
-    .report-table {
-        width: 100%;
-    }
-
-    .report-table thead {
-        display: table-header-group;
-    }
-
-    .report-table tr {
-        break-inside: avoid;
-        page-break-inside: avoid;
-    }
-
-    .report-header,
-    .report-totals,
-    .report-signature,
-    .report-footer {
-        break-inside: avoid;
-        page-break-inside: avoid;
-    }
-
-    .report-table th {
-        background: #e2e8f0 !important;
-
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-    }
-
-    .report-table tbody tr:nth-child(even) {
-        background: #ffffff;
-    }
-}
-
-
-/* Screen Preview */
-
-@media screen and (max-width: 1150px) {
-
-    .print-paper {
-        margin: 15px;
-    }
-}
-
-/* Right-to-left print table */
-
-.print-paper {
-    direction: rtl;
-    text-align: right;
-}
-
-.report-table {
-    direction: rtl !important;
-    width: 100%;
-}
-
-.report-table th,
-.report-table td {
-    direction: rtl;
-    text-align: center;
-}
-
-.report-table .subject-cell,
-.report-table .organizations-cell {
-    text-align: right;
-}
-
-.report-table .date-cell {
-    direction: ltr;
-    text-align: center;
-}
-
-@media print {
-    .print-paper,
-    .report-table {
-        direction: rtl !important;
-    }
-}
-/* Official Government Report Header */
-
-.report-header {
-    direction: rtl;
-    text-align: center;
-    padding-bottom: 15px;
-    margin-bottom: 15px;
-    border-bottom: 2px solid #000;
+    background: #fff;
     color: #000;
-}
-
-.report-bismillah {
-    font-size: 19px;
-    font-weight: bold;
-    margin-bottom: 12px;
-}
-
-.report-header h1 {
-    font-size: 26px;
-    font-weight: bold;
-    margin: 8px 0;
-}
-
-.report-header h2 {
-    font-size: 22px;
-    font-weight: bold;
-    margin: 8px 0;
-}
-
-.report-header h3 {
-    font-size: 19px;
-    font-weight: bold;
-    margin: 10px 0;
-}
-
-.save-pdf-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 22px;
-    background: #15803d;
-    color: #fff;
-    border: 1px solid #15803d;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.save-pdf-button:hover {
-    background: #166534;
-}
-
-@media print {
-
-    .print-toolbar,
-    .print-button,
-    .save-pdf-button,
-    .print-back-btn {
-        display: none !important;
-    }
-
-}
-/* Direct PDF Export */
-
-.print-paper.pdf-export-mode {
-    width: 273mm !important;
+    overflow: visible;
+  }
+  .print-toolbar,
+  .print-button,
+  .save-pdf-button,
+  .print-back-btn,
+  .print-action-btn {
+    display: none !important;
+  }
+  .print-paper,
+  .incoming-print-paper {
+    width: 100% !important;
     min-height: auto !important;
     padding: 0 !important;
     margin: 0 !important;
     box-shadow: none !important;
-    background: #ffffff !important;
+    background: #fff;
+    color: #000;
     direction: rtl !important;
+  }
+  .report-header {
+    color: #000;
+    border-color: #000;
+  }
+  .report-table {
+    direction: rtl !important;
+    width: 100%;
+  }
+  .report-table th,
+  .report-table td {
+    border-color: #333;
+    color: #000;
+  }
+  .report-table th {
+    background: #e5e7eb !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .report-table tbody tr:nth-child(even) {
+    background: #fff;
+  }
+  .report-information,
+  .report-totals {
+    background: #fff;
+    border-color: #777;
+    color: #000;
+  }
+  .report-period,
+  .report-footer,
+  .empty-report {
+    color: #333;
+  }
+  .report-table thead {
+    display: table-header-group;
+  }
 }
-
+/* Direct html2pdf export — same printable area, no preview decoration. */
+.print-paper.pdf-export-mode,
+.incoming-print-paper.pdf-export-mode {
+  width: 273mm !important;
+  min-height: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  background: #fff !important;
+  color: #000;
+  direction: rtl !important;
+}
+.pdf-export-mode .report-header {
+  color: #000;
+  border-color: #000;
+}
 .pdf-export-mode .report-table {
-    direction: rtl !important;
-    width: 100%;
+  direction: rtl !important;
+  width: 100%;
 }
-
+.pdf-export-mode .report-table th,
+.pdf-export-mode .report-table td {
+  border-color: #333;
+  color: #000;
+}
+.pdf-export-mode .report-table th {
+  background: #e5e7eb;
+}
+.pdf-export-mode .report-table tbody tr:nth-child(even) {
+  background: #fff;
+}
+.pdf-export-mode .report-information,
+.pdf-export-mode .report-totals {
+  background: #fff;
+  color: #000;
+  border-color: #777;
+}
+.pdf-export-mode .report-period,
+.pdf-export-mode .report-footer {
+  color: #333;
+}
 .pdf-export-mode .report-table tr {
-    break-inside: avoid;
-    page-break-inside: avoid;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+/* Incoming print toolbar alignment */
+
+.print-toolbar:has(.print-action-btn) {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-.save-pdf-button:disabled {
-    opacity: 0.6;
-    cursor: wait;
-}
-/* ========================================
-   INCOMING REPORT
-======================================== */
-
-.incoming-print-paper {
-    direction: rtl !important;
+.print-toolbar .print-action-btn {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
 }
 
-.incoming-print-paper .report-table {
-    direction: rtl !important;
-    width: 100%;
-    table-layout: fixed;
-    border-collapse: collapse;
+/*------------------------*/
+/* DDCMS Global Typography */
+
+:root {
+  --app-font: "DDCMS Pashto", Tahoma, Arial, sans-serif;
 }
 
-.incoming-print-paper .report-table th,
-.incoming-print-paper .report-table td {
-    border: 1px solid #000000;
-    padding: 9px 6px;
-    vertical-align: middle;
-    text-align: center;
-    overflow-wrap: anywhere;
+html,
+body {
+  font-family: var(--app-font);
 }
 
-.incoming-print-paper .report-subject,
-.incoming-print-paper .report-organization {
-    text-align: right;
+button,
+input,
+a,
+span,
+select,
+textarea,
+option {
+  font-family: inherit;
+}
+/* ======================================
+   PASHTO REPORT TYPOGRAPHY
+====================================== */
+
+body {
+    font-size: 16px;
     line-height: 1.8;
 }
 
+.report-bismillah {
+    font-size: 24px;
+}
+
+.report-header h1 {
+    font-size: 30px;
+}
+
+.report-header h2 {
+    font-size: 26px;
+}
+
+.report-header h3 {
+    font-size: 23px;
+}
+
+.report-information,
+.report-period {
+    font-size: 15px;
+}
+
+.report-table th {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.report-table td {
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.report-table .date-cell,
 .incoming-print-paper .report-date {
-    direction: ltr;
-    white-space: nowrap;
-    font-size: 11px;
+    font-size: 13px;
 }
 
-.incoming-print-paper .report-table thead {
-    display: table-header-group;
+.report-totals {
+    font-size: 16px;
 }
 
-.incoming-print-paper .report-table tr {
-    break-inside: avoid;
-    page-break-inside: avoid;
+.report-signature {
+    font-size: 16px;
 }
 
+.report-footer {
+    font-size: 12px;
+}
 
-/* Print toolbar buttons */
-
+.print-button,
+.print-back-btn,
+.save-pdf-button,
 .print-toolbar .print-action-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 11px 20px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
-    background: #ffffff;
-    color: #1e293b;
-    font-family: inherit;
-    font-size: 14px;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.print-toolbar .print-action-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-
-/* PDF export */
-
-.incoming-print-paper.pdf-export-mode {
-    width: 273mm !important;
-    min-height: auto !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-    background: #ffffff !important;
-    direction: rtl !important;
-}
-
-
-@media print {
-
-    .print-toolbar {
-        display: none !important;
-    }
-
-    .incoming-print-paper {
-        width: 100% !important;
-        min-height: auto !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        box-shadow: none !important;
-    }
-
+    font-size: 16px;
 }

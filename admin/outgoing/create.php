@@ -341,7 +341,7 @@ require_once BASE_PATH . '/includes/header.php';
 <div class="document-form-card">
 
     <div class="form-heading">
-        <h2>د نوي صادره مکتوب ثبت</h2>
+        <h2><i class="fa-solid fa-file-circle-plus"></i>  د نوي صادره مکتوب ثبت</h2>
         <p>د مکتوب اړوند معلومات په لاندې فورم کې داخل کړئ.</p>
     </div>
 <?php if (!empty($success)): ?>
@@ -377,14 +377,7 @@ require_once BASE_PATH . '/includes/header.php';
         <div class="document-form-grid">
 
             <div class="form-group">
-                <label>د ثبت ګڼه</label>
-                <input type="text"
-                       value="په اتومات ډول ټاکل کېږي"
-                       readonly>
-            </div>
-
-            <div class="form-group">
-                <label for="outgoing_no">د صادرې ګڼه</label>
+                <label for="outgoing_no"></label><i class="fa-solid fa-hashtag"></i>صادري ګڼه </label>
                 <input type="text"
                        id="outgoing_no"
                        name="outgoing_no"
@@ -393,7 +386,7 @@ require_once BASE_PATH . '/includes/header.php';
             </div>
 
             <div class="form-group">
-                <label for="file_no">د دوسیې ګڼه</label>
+                <label for="file_no"></label><i class="fa-solid fa-folder"></i> د دوسیې ګڼه</label>
                 <input type="text"
                        id="file_no"
                        name="file_no"
@@ -401,7 +394,7 @@ require_once BASE_PATH . '/includes/header.php';
             </div>
 
             <div class="form-group full-width">
-                <label for="subject">د مکتوب موضوع</label>
+                <label for="subject"></label><i class="fa-solid fa-file-lines"></i>د مکتوب موضوع</label>
                 <input type="text"
                        id="subject"
                        name="subject"
@@ -411,14 +404,14 @@ require_once BASE_PATH . '/includes/header.php';
 
 
             <div class="form-group">
-                <label for="letter_date">د مکتوب نېټه</label>
+                <label for="letter_date"></label><i class="fa-solid fa-calendar-days"></i> د مکتوب نېټه</label>
                 <input type="date"
                        id="letter_date"
                        name="letter_date">
             </div>
 
             <div class="form-group">
-                <label for="registration_date">د ثبت نېټه</label>
+                <label for="registration_date"><i class="fa-solid fa-calendar-check"></i> د ثبت نېټه</label>
                 <input type="date"
                        id="registration_date"
                        name="registration_date"
@@ -427,7 +420,7 @@ require_once BASE_PATH . '/includes/header.php';
             </div>
 
             <div class="form-group">
-                <label for="urgency">عاجلیت</label>
+                <label for="urgency"><i class="fa-solid fa-clock"></i>عاجلیت</label>
 
                 <select name="urgency" id="urgency">
                     <option value="normal">عادي</option>
@@ -436,7 +429,7 @@ require_once BASE_PATH . '/includes/header.php';
             </div>
 
             <div class="form-group">
-                <label for="confidentiality">محرمیت</label>
+                <label for="confidentiality"><i class="fa-solid fa-shield-halved"></i>محرمیت</label>
 
                 <select name="confidentiality"
                         id="confidentiality">
@@ -448,7 +441,7 @@ require_once BASE_PATH . '/includes/header.php';
             </div>
 
             <div class="form-group">
-                <label for="page_count">د پاڼو شمېر</label>
+                <label for="page_count"><i class="fa-solid fa-copy"></i>د پاڼو شمېر</label>
                 <input type="number"
                        id="page_count"
                        name="page_count"
@@ -459,7 +452,7 @@ require_once BASE_PATH . '/includes/header.php';
             </div>
 
             <div class="form-group">
-                <label for="approver_name">تأیید کوونکی</label>
+                <label for="approver_name"><i class="fa-solid fa-user-check"></i>تأیید کوونکی</label>
                 <input type="text"
                        id="approver_name"
                        name="approver_name"
@@ -467,7 +460,7 @@ require_once BASE_PATH . '/includes/header.php';
             </div>
 
             <div class="form-group full-width">
-                <label for="description">توضیحات</label>
+                <label for="description"><i class="fa-solid fa-align-right"></i>توضیحات</label>
 
                 <textarea name="description"
                           id="description"
@@ -501,7 +494,7 @@ require_once BASE_PATH . '/includes/header.php';
             id="addRecipient"
             class="add-recipient-modern">
 
-        <span class="add-recipient-icon">+</span>
+        <span class="add-recipient-icon"><i class="fa-solid fa-circle-plus"></i></span>
 
         <strong>بله اداره اضافه کړئ</strong>
 
@@ -523,7 +516,7 @@ require_once BASE_PATH . '/includes/header.php';
         <div class="recipient-header">
 
     <div class="recipient-heading-icon">
-        🏢
+        <i class="fa-solid fa-building"></i>
     </div>
 
     <div class="recipient-heading-info">
@@ -543,7 +536,7 @@ require_once BASE_PATH . '/includes/header.php';
                 aria-expanded="true"
                 title="معلومات راټولول">
 
-            <span class="toggle-arrow">⌃</span>
+            <span class="toggle-arrow"><i class="fa-solid fa-chevron-up"></i></span>
 
         </button>
 
@@ -551,7 +544,7 @@ require_once BASE_PATH . '/includes/header.php';
                 class="remove-recipient"
                 title="اداره حذف کړئ">
 
-            ×
+           <i class="fa-solid fa-circle-minus"></i>
 
         </button>
 
@@ -565,7 +558,7 @@ require_once BASE_PATH . '/includes/header.php';
 
             <div class="form-group">
 
-                <label>ترلاسه کوونکې اداره *</label>
+                <label>ترلاسه کونکی اداره *</label>
 
                 <select
                     name="recipients[__KEY__][organization_id]"
@@ -612,7 +605,7 @@ require_once BASE_PATH . '/includes/header.php';
 
             <div class="form-group full-width">
 
-                <label>ترلاسه کوونکی</label>
+                <label>ترلاسه کونکي </label>
 
                 <input type="text"
                        name="recipients[__KEY__][recipient_name]"
@@ -625,7 +618,7 @@ require_once BASE_PATH . '/includes/header.php';
 
             <div class="form-group">
 
-                <label>د مکتوب عکس</label>
+                <label>دمکتوب عکس <i class="fa-solid fa-image"></i></label>
 
                 <input type="file"
                        name="recipient_image[__KEY__]"
@@ -641,7 +634,7 @@ require_once BASE_PATH . '/includes/header.php';
 
             <div class="form-group">
 
-                <label>د مکتوب PDF فایل</label>
+                <label>دمکتوب pdf فایل <i class="fa-solid fa-file-arrow-up"></i></label>
 
                 <input type="file"
                        name="recipient_pdf[__KEY__]"
@@ -658,7 +651,7 @@ require_once BASE_PATH . '/includes/header.php';
 
 </template>
             <div class="form-group">
-                <label>ثبت کوونکی</label>
+                <label>ثبت کونکي <i class="fa-solid fa-user-pen"></i></label>
 
                 <input type="text"
                        value="<?= htmlspecialchars($_SESSION['admin_name']) ?>"
@@ -670,7 +663,7 @@ require_once BASE_PATH . '/includes/header.php';
         <div class="form-actions">
 
             <button type="submit" class="btn-save">
-                مکتوب ثبتول
+                مکتوب ثبتول 
             </button>
 
             <a href="<?= BASE_URL ?>/admin/dashboard.php"

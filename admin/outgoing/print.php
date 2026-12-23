@@ -329,7 +329,7 @@ $reportDate = (
         id="printReportBtn"
         class="print-button">
 
-    چاپول
+    <i class="fa-solid fa-print"></i>
 
 </button>
 
@@ -337,7 +337,7 @@ $reportDate = (
         id="savePdfBtn"
         class="save-pdf-button">
 
-    PDF ذخیره کول
+<i class="fa-solid fa-download"></i>
 
 </button>
 

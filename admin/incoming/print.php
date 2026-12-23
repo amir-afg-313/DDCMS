@@ -430,7 +430,7 @@ $reportDate = (
         content="width=device-width, initial-scale=1.0">
 
     <title>د وارده مکتوبونو راپور</title>
-
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/fontawesome/css/all.min.css">
     <link
         rel="stylesheet"
         href="<?= BASE_URL ?>/assets/css/print.css">

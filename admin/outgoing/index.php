@@ -268,7 +268,7 @@ require_once BASE_PATH . '/includes/header.php';
         <a href="<?= BASE_URL ?>/admin/outgoing/create.php"
            class="outgoing-btn outgoing-btn-primary">
 
-            <span>+</span>
+            <i class="fa-solid fa-file-circle-plus"></i>
 
             نوی مکتوب ثبت کړئ
 
@@ -313,7 +313,7 @@ $filteredPrintUrl = 'print.php?' .
            rel="noopener noreferrer"
            class="report-print-btn print-all-btn">
 
-            ټول مکتوبونه چاپول
+            ټول مکتوبونه چاپول<i class="fa-solid fa-print"></i> 
 
         </a>
 
@@ -322,7 +322,7 @@ $filteredPrintUrl = 'print.php?' .
            rel="noopener noreferrer"
            class="report-print-btn print-filtered-btn">
 
-            د لټون پایلې چاپول
+            دلټون پایلي چاپول <i class="fa-solid fa-filter"></i>
 
         </a>
 
@@ -331,7 +331,7 @@ $filteredPrintUrl = 'print.php?' .
                 class="report-print-btn print-selected-btn"
                 disabled>
 
-            انتخاب شوي چاپول
+         ټاکل شوي مکتوبه چاپول  <i class="fa-solid fa-list-check"></i>
 
         </button>
 
@@ -380,7 +380,7 @@ $filteredPrintUrl = 'print.php?' .
 
             </div>
 
-            <div class="outgoing-stat-icon">📄</div>
+            <div class="outgoing-stat-icon"><i class="fa-solid fa-file-lines"></i></div>
 
         </div>
 
@@ -397,7 +397,7 @@ $filteredPrintUrl = 'print.php?' .
 
             </div>
 
-            <div class="outgoing-stat-icon">🏢</div>
+            <div class="outgoing-stat-icon"><i class="fa-solid fa-building"></i></div>
 
         </div>
 
@@ -414,7 +414,7 @@ $filteredPrintUrl = 'print.php?' .
 
             </div>
 
-            <div class="outgoing-stat-icon">⏱</div>
+            <div class="outgoing-stat-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
 
         </div>
 
@@ -431,7 +431,7 @@ $filteredPrintUrl = 'print.php?' .
 
             </div>
 
-            <div class="outgoing-stat-icon">📁</div>
+            <div class="outgoing-stat-icon"><i class="fa-solid fa-box-archive"></i></div>
 
         </div>
 
@@ -472,7 +472,7 @@ $filteredPrintUrl = 'print.php?' .
                    title="لټون پاکول"
                    aria-label="لټون پاکول">
 
-                    <i class="fas fa-times"></i>
+                    <i class="fa-solid fa-xmark"></i>
 
                 </a>
 
@@ -483,7 +483,7 @@ $filteredPrintUrl = 'print.php?' .
         <button type="submit"
                 class="master-search-button">
 
-            <i class="fas fa-search"></i>
+            <i class="fa-solid fa-magnifying-glass"></i>
 
             لټون
 
@@ -524,7 +524,7 @@ $filteredPrintUrl = 'print.php?' .
 
             <div>
 
-                <h3>د صادره مکتوبونو لېست</h3>
+                <h3>  <i class="fa-solid fa-list-check"></i> دصادره مکتوبونو لیست</h3>
 
                 <p>ټول ثبت شوي فعال مکتوبونه</p>
 
@@ -730,14 +730,14 @@ $filteredPrintUrl = 'print.php?' .
                                         <span class="outgoing-image-count"
                                               title="د عکسونو شمېر">
 
-                                            🖼 <?= (int) $letter['image_count'] ?>
+                                            <i class="fa-solid fa-image"></i> <?= (int) $letter['image_count'] ?>
 
                                         </span>
 
                                         <span class="outgoing-pdf-count"
                                               title="د PDF فایلونو شمېر">
 
-                                            PDF <?= (int) $letter['pdf_count'] ?>
+                                            <i class="fa-solid fa-file-pdf"></i> <?= (int) $letter['pdf_count'] ?>
 
                                         </span>
 
@@ -754,7 +754,7 @@ $filteredPrintUrl = 'print.php?' .
                                            class="outgoing-action action-view"
                                            title="د مکتوب کتنه">
 
-                                            کتنه
+                                          <i class="fa-solid fa-eye"></i>
 
                                         </a>
 
@@ -762,7 +762,7 @@ $filteredPrintUrl = 'print.php?' .
                                            class="outgoing-action action-edit"
                                            title="د مکتوب اصلاح">
 
-                                            اصلاح
+                                            <i class="fa-solid fa-pen-to-square"></i>
 
                                         </a>
 
@@ -771,7 +771,7 @@ $filteredPrintUrl = 'print.php?' .
    rel="noopener noreferrer"
    class="outgoing-action action-print">
 
-    چاپ
+   <i class="fa-solid fa-print"></i>
 
 </a>
                                         <form method="POST"
@@ -793,7 +793,7 @@ $filteredPrintUrl = 'print.php?' .
     <button type="submit"
             class="archive-row-btn">
 
-        ارشیف
+        ارشیف<i class="fa-solid fa-box-archive"></i>
 
     </button>
 

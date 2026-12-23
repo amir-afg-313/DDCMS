@@ -201,7 +201,7 @@ require_once BASE_PATH . '/includes/header.php';
             <div class="dv-breadcrumb">
 
                 <a href="index.php">
-                    صادره مکتوبونه
+                    صادره مکتوبونه  <i class="fa-solid fa-paper-plane"></i>
                 </a>
 
                 <span>/</span>
@@ -253,7 +253,7 @@ require_once BASE_PATH . '/includes/header.php';
 
             <div class="dv-document-icon">
 
-                📄
+                <i class="fa-solid fa-paper-plane"></i>
 
             </div>
 
@@ -419,7 +419,7 @@ require_once BASE_PATH . '/includes/header.php';
 
                 <div class="dv-recipient-icon">
 
-                    🏢
+                    <i class="fa-solid fa-building"></i>
 
                 </div>
 
@@ -498,7 +498,7 @@ require_once BASE_PATH . '/includes/header.php';
 
             <div class="dv-attachments-section">
 
-                <h4>د مکتوب اړوند فایلونه</h4>
+                <h4>دمکتوب اړوند فایلونه <i class="fa-solid fa-paperclip"></i></h4>
 
                 <?php if (empty($files)): ?>
 
