@@ -1960,3 +1960,112 @@ function buildDecisionMasterSearch(
         $conditions[] = '(' . implode(' OR ', $parts) . ')';
     }
 }
+function updateDecisionAttachments(
+    PDO $pdo,
+    string $decisionId,
+    array $files,
+    array &$savedPaths,
+    array &$oldPaths
+): void {
+
+    foreach ($files as $file) {
+
+        $isPdf = $file['mime_type'] === 'application/pdf';
+
+        $typeCondition = $isPdf
+            ? "mime_type = 'application/pdf'"
+            : "mime_type IN ('image/jpeg', 'image/png')";
+
+        // Find existing attachments of the same type
+
+        $stmt = $pdo->prepare("
+            SELECT id, file_path
+            FROM document_attachments
+            WHERE decision_id = ?
+            AND $typeCondition
+            FOR UPDATE
+        ");
+
+        $stmt->execute([$decisionId]);
+
+        $oldFiles = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Remove old database records
+
+        foreach ($oldFiles as $oldFile) {
+
+            $deleteStmt = $pdo->prepare("
+                DELETE FROM document_attachments
+                WHERE id = ?
+                AND decision_id = ?
+            ");
+
+            $deleteStmt->execute([
+                $oldFile['id'],
+                $decisionId
+            ]);
+
+            $oldPaths[] = $oldFile['file_path'];
+        }
+
+        // Save the new attachment
+
+        saveDecisionAttachments(
+            $pdo,
+            $decisionId,
+            [$file],
+            $savedPaths
+        );
+    }
+}
+function removeReplacedDecisionFiles(
+    PDO $pdo,
+    array $oldPaths
+): void {
+
+    $root = realpath(
+        DOCUMENT_STORAGE . '/decisions'
+    );
+
+    if ($root === false) {
+        return;
+    }
+
+    foreach (array_unique($oldPaths) as $relativePath) {
+
+        $stmt = $pdo->prepare("
+            SELECT COUNT(*)
+            FROM document_attachments
+            WHERE file_path = ?
+        ");
+
+        $stmt->execute([$relativePath]);
+
+        if ((int) $stmt->fetchColumn() > 0) {
+            continue;
+        }
+
+        $absolutePath = realpath(
+            DOCUMENT_STORAGE . '/' . $relativePath
+        );
+
+        if (
+            $absolutePath !== false
+            &&
+            str_starts_with(
+                $absolutePath,
+                $root . DIRECTORY_SEPARATOR
+            )
+            &&
+            is_file($absolutePath)
+        ) {
+
+            if (!unlink($absolutePath)) {
+
+                error_log(
+                    'Failed to remove replaced decision attachment.'
+                );
+            }
+        }
+    }
+}

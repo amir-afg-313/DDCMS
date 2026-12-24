@@ -290,10 +290,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
         submitButton.disabled = true;
 
-        submitButton.innerHTML = `
-            <i class="fa-solid fa-spinner fa-spin"></i>
-            <span>فیصله ثبتېږي...</span>
-        `;
+       submitButton.innerHTML =
+    '<i class="fa-solid fa-spinner fa-spin"></i> ' +
+    (
+        submitButton.dataset.loadingText ||
+        'فیصله ثبتېږي...'
+    );
 
     });
 
